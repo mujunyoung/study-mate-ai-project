@@ -50,7 +50,6 @@ export class BudgetManager {
       const encoding = getEncoding('cl100k_base')
       const tokens = encoding.encode(text)
       const count = tokens.length
-      encoding.free() // 메모리 해제
       return count
     } catch {
       // 대략적인 추정 (한글은 보통 2-3자당 1토큰)

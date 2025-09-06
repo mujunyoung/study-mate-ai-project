@@ -102,9 +102,10 @@ export async function POST(request: NextRequest) {
 
             for await (const chunk of stream) {
               if (chunk.type === 'content_block_delta') {
-                fullResponse += chunk.delta.text || ''
+                const deltaContent = (chunk.delta as any).text || ''
+                fullResponse += deltaContent
                 const data = JSON.stringify({ 
-                  chunk: chunk.delta.text,
+                  chunk: deltaContent,
                   done: false 
                 })
                 controller.enqueue(encoder.encode(`data: ${data}\n\n`))
@@ -157,7 +158,7 @@ export async function POST(request: NextRequest) {
       })
 
       return NextResponse.json({
-        content: response.content[0].text,
+        content: (response.content[0] as any).text || '',
         usage: response.usage,
       })
     }

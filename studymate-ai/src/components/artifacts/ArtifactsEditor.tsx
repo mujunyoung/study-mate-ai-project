@@ -1,256 +1,488 @@
-'use client'
+'use client';
 
-import React, { useRef, useEffect, useState } from 'react'
-import Editor, { Monaco } from '@monaco-editor/react'
-import { useTheme } from 'next-themes'
-import { useArtifacts } from '@/contexts/ArtifactsContext'
-import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Slider } from '@/components/ui/slider'
-import { 
-  Settings, 
-  Save, 
-  Maximize2, 
-  Minimize2,
-  Eye,
-  EyeOff,
-  Code
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import Editor, { Monaco } from '@monaco-editor/react';
+import { GradeLevel } from '@/lib/llm/ollama-client';
+import { DocumentType } from '@/lib/llm/prompts';
+import { useTheme } from 'next-themes';
+import { Loader2 } from 'lucide-react';
 
 interface ArtifactsEditorProps {
-  artifactId: string
-  onSave?: (content: string) => void
-  className?: string
+  content: string;
+  onChange: (value: string) => void;
+  language?: string;
+  grade?: GradeLevel;
+  documentType?: DocumentType | 'markdown';
+  readOnly?: boolean;
+  height?: string;
+  onSave?: () => void;
 }
 
-const languageMap: Record<string, string> = {
-  javascript: 'javascript',
-  typescript: 'typescript',
-  jsx: 'javascript',
-  tsx: 'typescript',
-  html: 'html',
-  css: 'css',
-  python: 'python',
-  java: 'java',
-  cpp: 'cpp',
-  c: 'c',
-  csharp: 'csharp',
-  php: 'php',
-  ruby: 'ruby',
-  go: 'go',
-  rust: 'rust',
-  sql: 'sql',
-  markdown: 'markdown',
-  json: 'json',
-  xml: 'xml',
-  yaml: 'yaml'
-}
+// Grade-specific templates
+const getTemplate = (grade: GradeLevel, docType: DocumentType | 'markdown'): string => {
+  if (docType === 'markdown') {
+    return `# 제목을 입력하세요\n\n## 소개\n내용을 작성하세요.\n\n## 본문\n\n### 섹션 1\n- 항목 1\n- 항목 2\n\n## 결론\n`;
+  }
 
-export function ArtifactsEditor({ artifactId, onSave, className }: ArtifactsEditorProps) {
-  const { theme } = useTheme()
-  const { artifacts, updateArtifact } = useArtifacts()
-  const artifact = artifacts.find(a => a.id === artifactId)
-  const [fontSize, setFontSize] = useState(14)
-  const [minimap, setMinimap] = useState(true)
-  const [wordWrap, setWordWrap] = useState<'on' | 'off'>('off')
-  const [showSettings, setShowSettings] = useState(false)
-  const [localContent, setLocalContent] = useState(artifact?.content || '')
-  const editorRef = useRef<any>(null)
-  const monacoRef = useRef<Monaco | null>(null)
-  const saveTimeoutRef = useRef<NodeJS.Timeout>()
+  const templates: Record<GradeLevel, Record<DocumentType, string>> = {
+    middle: {
+      ppt: `# 🎯 발표 제목
 
+## 📚 목차
+1. 소개
+2. 주요 내용
+3. 결론
+
+---
+
+## 1. 소개 😊
+- 첫 번째 포인트
+- 두 번째 포인트
+- 세 번째 포인트
+
+---
+
+## 2. 주요 내용 💡
+### 핵심 개념 1
+- 설명...
+
+### 핵심 개념 2
+- 설명...
+
+---
+
+## 3. 결론 🎉
+- 요약
+- 감사합니다!`,
+      report: `# 📝 보고서 제목
+
+## 1. 서론
+우리가 조사한 주제는...
+
+## 2. 본론
+### 2.1 첫 번째 주제
+내용...
+
+### 2.2 두 번째 주제
+내용...
+
+## 3. 결론
+조사 결과...
+
+## 4. 참고자료
+- 자료 1
+- 자료 2`,
+      letter: `안녕하세요! 😊
+
+[받는 사람]께,
+
+[인사말]
+
+[본문 내용]
+
+[마무리 인사]
+
+[보내는 사람] 올림
+[날짜]`
+    },
+    high: {
+      ppt: `# 발표 제목
+
+## 목차
+1. 서론
+2. 본론
+3. 결론
+4. 참고문헌
+
+---
+
+## 1. 서론
+### 연구 배경
+- 배경 설명
+
+### 연구 목적
+- 목적 설명
+
+---
+
+## 2. 본론
+### 2.1 이론적 배경
+- 관련 이론
+
+### 2.2 분석 결과
+- 결과 설명
+
+---
+
+## 3. 결론
+### 요약
+- 핵심 내용 정리
+
+### 제언
+- 향후 과제`,
+      report: `# 보고서 제목
+
+## 요약
+본 보고서는...
+
+## 1. 서론
+### 1.1 연구 배경
+### 1.2 연구 목적
+
+## 2. 이론적 배경
+### 2.1 선행 연구
+### 2.2 이론적 틀
+
+## 3. 연구 방법
+### 3.1 연구 설계
+### 3.2 자료 수집
+
+## 4. 연구 결과
+### 4.1 분석 결과
+### 4.2 해석
+
+## 5. 결론 및 제언
+### 5.1 결론
+### 5.2 제언
+
+## 참고문헌`,
+      letter: `[날짜]
+
+[수신자]
+[직함/소속]
+
+안녕하십니까,
+
+[인사말 및 자기소개]
+
+[본문 - 용건]
+
+[마무리]
+
+감사합니다.
+
+[발신자]
+[소속]
+[연락처]`
+    },
+    university: {
+      ppt: `# Title
+
+## Abstract
+Brief overview...
+
+## Table of Contents
+1. Introduction
+2. Literature Review
+3. Methodology
+4. Results
+5. Discussion
+6. Conclusion
+7. References
+
+---
+
+## 1. Introduction
+### Background
+### Research Questions
+### Objectives
+
+---
+
+## 2. Literature Review
+### Theoretical Framework
+### Previous Studies
+### Research Gap
+
+---
+
+## 3. Methodology
+### Research Design
+### Data Collection
+### Analysis Methods
+
+---
+
+## 4. Results
+### Findings
+### Statistical Analysis
+### Interpretation
+
+---
+
+## 5. Discussion
+### Implications
+### Limitations
+### Future Research
+
+---
+
+## References
+- Author, A. (2024). Title. Journal.`,
+      report: `# Research Report Title
+
+## Abstract
+This study examines...
+
+## 1. Introduction
+### 1.1 Background
+### 1.2 Problem Statement
+### 1.3 Research Objectives
+### 1.4 Research Questions
+
+## 2. Literature Review
+### 2.1 Theoretical Framework
+### 2.2 Empirical Studies
+### 2.3 Conceptual Framework
+
+## 3. Methodology
+### 3.1 Research Design
+### 3.2 Population and Sample
+### 3.3 Data Collection
+### 3.4 Data Analysis
+
+## 4. Results and Analysis
+### 4.1 Descriptive Statistics
+### 4.2 Inferential Statistics
+### 4.3 Findings
+
+## 5. Discussion
+### 5.1 Interpretation
+### 5.2 Implications
+### 5.3 Limitations
+
+## 6. Conclusion
+### 6.1 Summary
+### 6.2 Recommendations
+### 6.3 Future Research
+
+## References
+APA Style Citations`,
+      letter: `[Date]
+
+[Recipient Name]
+[Title]
+[Organization]
+[Address]
+
+Dear [Title] [Last Name],
+
+[Opening - State purpose]
+
+[Body Paragraph 1 - Background/Context]
+
+[Body Paragraph 2 - Main Points]
+
+[Body Paragraph 3 - Supporting Details]
+
+[Closing - Call to Action/Next Steps]
+
+Sincerely,
+
+[Your Name]
+[Your Title]
+[Your Organization]
+[Contact Information]
+
+Enclosures: [if applicable]
+CC: [if applicable]`
+    }
+  };
+
+  return templates[grade]?.[docType as DocumentType] || '';
+};
+
+export default function ArtifactsEditor({
+  content,
+  onChange,
+  language = 'markdown',
+  grade = 'high',
+  documentType = 'markdown',
+  readOnly = false,
+  height = '100%',
+  onSave
+}: ArtifactsEditorProps) {
+  const { theme } = useTheme();
+  const editorRef = useRef<any>(null);
+  const monacoRef = useRef<Monaco | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const autoSaveTimer = useRef<NodeJS.Timeout>();
+
+  // Initialize editor with template if content is empty
   useEffect(() => {
-    if (artifact) {
-      setLocalContent(artifact.content)
-    }
-  }, [artifact])
-
-  const handleEditorDidMount = (editor: any, monaco: Monaco) => {
-    editorRef.current = editor
-    monacoRef.current = monaco
-
-    // 키보드 단축키 설정
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
-      handleSave()
-    })
-
-    // 자동완성 설정
-    monaco.languages.registerCompletionItemProvider('javascript', {
-      provideCompletionItems: () => {
-        return {
-          suggestions: [
-            {
-              label: 'console.log',
-              kind: monaco.languages.CompletionItemKind.Snippet,
-              insertText: 'console.log(${1:message})',
-              insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-              documentation: 'Log to console'
-            }
-          ]
-        }
+    if (!content && grade && documentType && documentType !== 'markdown') {
+      const template = getTemplate(grade, documentType);
+      if (template) {
+        onChange(template);
       }
-    })
-  }
+    }
+  }, [grade, documentType]);
 
-  const handleEditorChange = (value: string | undefined) => {
+  // Auto-save functionality
+  const handleEditorChange = useCallback((value: string | undefined) => {
     if (value !== undefined) {
-      setLocalContent(value)
+      onChange(value);
       
-      // 디바운싱으로 자동 저장
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current)
+      // Clear existing timer
+      if (autoSaveTimer.current) {
+        clearTimeout(autoSaveTimer.current);
       }
-      saveTimeoutRef.current = setTimeout(() => {
-        updateArtifact(artifactId, value)
-      }, 500)
+      
+      // Set new timer for auto-save
+      autoSaveTimer.current = setTimeout(() => {
+        if (onSave) {
+          onSave();
+        }
+      }, 1000); // Auto-save after 1 second of inactivity
     }
-  }
+  }, [onChange, onSave]);
 
-  const handleSave = () => {
-    updateArtifact(artifactId, localContent)
-    if (onSave) {
-      onSave(localContent)
+  // Handle manual save with Ctrl+S
+  const handleEditorMount = (editor: any, monaco: Monaco) => {
+    editorRef.current = editor;
+    monacoRef.current = monaco;
+    setIsLoading(false);
+
+    // Add save command
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
+      if (onSave) {
+        onSave();
+      }
+    });
+
+    // Configure editor options based on grade
+    editor.updateOptions({
+      fontSize: grade === 'middle' ? 16 : grade === 'high' ? 15 : 14,
+      wordWrap: 'on',
+      minimap: { enabled: grade === 'university' },
+      lineNumbers: grade === 'university' ? 'on' : 'off',
+      glyphMargin: false,
+      folding: grade !== 'middle',
+      lineDecorationsWidth: 0,
+      lineNumbersMinChars: 3,
+      renderLineHighlight: 'all',
+      scrollBeyondLastLine: false,
+      automaticLayout: true,
+      tabSize: 2,
+      insertSpaces: true,
+      formatOnPaste: true,
+      formatOnType: true,
+      suggestOnTriggerCharacters: true,
+      acceptSuggestionOnEnter: 'on',
+      quickSuggestions: {
+        other: true,
+        comments: false,
+        strings: false
+      }
+    });
+
+    // Add custom themes for different grades
+    monaco.editor.defineTheme('middle-theme', {
+      base: theme === 'dark' ? 'vs-dark' : 'vs',
+      inherit: true,
+      rules: [
+        { token: 'comment', foreground: '6A9955' },
+        { token: 'keyword', foreground: '569CD6' },
+        { token: 'string', foreground: 'CE9178' }
+      ],
+      colors: {
+        'editor.background': theme === 'dark' ? '#1e1e1e' : '#ffffff',
+        'editor.foreground': theme === 'dark' ? '#d4d4d4' : '#000000'
+      }
+    });
+
+    monaco.editor.defineTheme('high-theme', {
+      base: theme === 'dark' ? 'vs-dark' : 'vs',
+      inherit: true,
+      rules: [
+        { token: 'comment', foreground: '608B4E' },
+        { token: 'keyword', foreground: '4EC9B0' },
+        { token: 'string', foreground: 'CE9178' }
+      ],
+      colors: {
+        'editor.background': theme === 'dark' ? '#1a1a1a' : '#fafafa',
+        'editor.foreground': theme === 'dark' ? '#cccccc' : '#333333'
+      }
+    });
+
+    monaco.editor.defineTheme('university-theme', {
+      base: theme === 'dark' ? 'vs-dark' : 'vs',
+      inherit: true,
+      rules: [
+        { token: 'comment', foreground: '6A9955', fontStyle: 'italic' },
+        { token: 'keyword', foreground: '569CD6', fontStyle: 'bold' },
+        { token: 'string', foreground: 'CE9178' }
+      ],
+      colors: {
+        'editor.background': theme === 'dark' ? '#0d1117' : '#ffffff',
+        'editor.foreground': theme === 'dark' ? '#c9d1d9' : '#24292e',
+        'editorLineNumber.foreground': theme === 'dark' ? '#6e7681' : '#6e7781'
+      }
+    });
+
+    // Set theme based on grade
+    const themeMap = {
+      middle: 'middle-theme',
+      high: 'high-theme',
+      university: 'university-theme'
+    };
+    
+    monaco.editor.setTheme(themeMap[grade]);
+  };
+
+  // Insert template
+  const insertTemplate = useCallback(() => {
+    if (editorRef.current && documentType !== 'markdown') {
+      const template = getTemplate(grade, documentType);
+      const position = editorRef.current.getPosition();
+      editorRef.current.executeEdits('', [
+        {
+          range: {
+            startLineNumber: position.lineNumber,
+            startColumn: position.column,
+            endLineNumber: position.lineNumber,
+            endColumn: position.column
+          },
+          text: template
+        }
+      ]);
     }
-  }
+  }, [grade, documentType]);
 
-  if (!artifact) {
-    return (
-      <div className="flex items-center justify-center h-full text-muted-foreground">
-        아티팩트를 찾을 수 없습니다
-      </div>
-    )
-  }
-
-  const editorLanguage = languageMap[artifact.language] || 'plaintext'
+  // Cleanup
+  useEffect(() => {
+    return () => {
+      if (autoSaveTimer.current) {
+        clearTimeout(autoSaveTimer.current);
+      }
+    };
+  }, []);
 
   return (
-    <div className={cn('flex flex-col h-full', className)}>
-      {/* 에디터 툴바 */}
-      <div className="flex items-center justify-between p-2 border-b bg-muted/50">
-        <div className="flex items-center gap-2">
-          <Code className="w-4 h-4" />
-          <span className="text-sm font-medium">{artifact.language}</span>
-        </div>
-        
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setShowSettings(!showSettings)}
-          >
-            <Settings className="w-4 h-4" />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={handleSave}
-          >
-            <Save className="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
-
-      {/* 설정 패널 */}
-      {showSettings && (
-        <div className="p-4 border-b space-y-4 bg-muted/30">
-          <div className="flex items-center justify-between">
-            <span className="text-sm">폰트 크기</span>
-            <div className="flex items-center gap-2">
-              <Slider
-                value={[fontSize]}
-                onValueChange={(v) => setFontSize(v[0])}
-                min={10}
-                max={24}
-                step={1}
-                className="w-32"
-              />
-              <span className="text-sm w-8">{fontSize}</span>
-            </div>
-          </div>
-          
-          <div className="flex items-center justify-between">
-            <span className="text-sm">미니맵</span>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setMinimap(!minimap)}
-            >
-              {minimap ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-            </Button>
-          </div>
-          
-          <div className="flex items-center justify-between">
-            <span className="text-sm">줄 바꿈</span>
-            <Select value={wordWrap} onValueChange={(v: 'on' | 'off') => setWordWrap(v)}>
-              <SelectTrigger className="w-24 h-8">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="on">켜기</SelectItem>
-                <SelectItem value="off">끄기</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+    <div className="relative h-full w-full">
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       )}
-
-      {/* Monaco Editor */}
-      <div className="flex-1">
-        <Editor
-          height="100%"
-          language={editorLanguage}
-          value={localContent}
-          theme={theme === 'dark' ? 'vs-dark' : 'light'}
-          onChange={handleEditorChange}
-          onMount={handleEditorDidMount}
-          options={{
-            fontSize,
-            minimap: { enabled: minimap },
-            wordWrap,
-            lineNumbers: 'on',
-            rulers: [80, 120],
-            renderLineHighlight: 'all',
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-            tabSize: 2,
-            insertSpaces: true,
-            folding: true,
-            renderWhitespace: 'selection',
-            bracketPairColorization: {
-              enabled: true
-            },
-            guides: {
-              indentation: true,
-              bracketPairs: true
-            },
-            suggest: {
-              showMethods: true,
-              showFunctions: true,
-              showConstructors: true,
-              showFields: true,
-              showVariables: true,
-              showClasses: true,
-              showStructs: true,
-              showInterfaces: true,
-              showModules: true,
-              showProperties: true,
-              showEvents: true,
-              showOperators: true,
-              showUnits: true,
-              showValues: true,
-              showConstants: true,
-              showEnums: true,
-              showEnumMembers: true,
-              showKeywords: true,
-              showWords: true,
-              showColors: true,
-              showFiles: true,
-              showReferences: true
-            }
-          }}
-        />
-      </div>
+      
+      <Editor
+        height={height}
+        language={language}
+        value={content}
+        onChange={handleEditorChange}
+        onMount={handleEditorMount}
+        options={{
+          readOnly,
+          theme: theme === 'dark' ? 'vs-dark' : 'vs',
+          automaticLayout: true
+        }}
+        loading={
+          <div className="flex items-center justify-center h-full">
+            <Loader2 className="h-8 w-8 animate-spin" />
+          </div>
+        }
+      />
     </div>
-  )
+  );
 }

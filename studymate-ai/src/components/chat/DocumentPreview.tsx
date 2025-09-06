@@ -83,7 +83,7 @@ export function DocumentPreview({
   const downloadAsText = () => {
     const blob = new Blob([document.content], { type: 'text/plain;charset=utf-8' })
     const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
+    const link = window.document.createElement('a')
     link.href = url
     link.download = `${document.title}.txt`
     link.click()
@@ -96,7 +96,7 @@ export function DocumentPreview({
     
     const blob = new Blob([formattedContent], { type: 'text/plain;charset=utf-8' })
     const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
+    const link = window.document.createElement('a')
     link.href = url
     link.download = `${document.title}_slides.txt`
     link.click()
@@ -132,7 +132,7 @@ export function DocumentPreview({
         })
         
         const url = URL.createObjectURL(blob)
-        const link = document.createElement('a')
+        const link = window.document.createElement('a')
         link.href = url
         link.download = result.filename
         link.click()

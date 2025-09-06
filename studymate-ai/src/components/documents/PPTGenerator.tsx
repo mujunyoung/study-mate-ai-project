@@ -135,8 +135,7 @@ export function PPTGenerator() {
         
         <GradeSelector
           value={gradeLevel}
-          onChange={setGradeLevel}
-          label="학년 수준"
+          onValueChange={setGradeLevel}
         />
         
         <Button

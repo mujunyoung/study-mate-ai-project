@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { Database } from '@/types/database'
 
-export async function createServerSupabase() {
+export async function createClient() {
   const cookieStore = await cookies()
   
   return createServerClient<Database>(
@@ -25,3 +25,6 @@ export async function createServerSupabase() {
     }
   )
 }
+
+// Alias for backward compatibility
+export const createServerSupabase = createClient

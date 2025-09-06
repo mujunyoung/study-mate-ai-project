@@ -85,7 +85,7 @@ export function useChat(options: UseChatOptions = {}) {
 
   const createConversation = async (title: string, userId: string): Promise<Conversation | null> => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('conversations')
         .insert({
           user_id: userId,
@@ -109,7 +109,7 @@ export function useChat(options: UseChatOptions = {}) {
     content: string
   ): Promise<Message | null> => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('messages')
         .insert({
           conversation_id: conversationId,
@@ -192,7 +192,6 @@ export function useChat(options: UseChatOptions = {}) {
         [...state.messages, userMessage],
         {
           stream: true,
-          signal: abortControllerRef.current.signal,
           onChunk: (chunk) => {
             fullResponse += chunk
             const now = Date.now()
@@ -331,7 +330,7 @@ export function useChat(options: UseChatOptions = {}) {
     }))
 
     if (!messageId.startsWith('temp-')) {
-      await supabase
+      await (supabase as any)
         .from('messages')
         .update({ content: newContent })
         .eq('id', messageId)

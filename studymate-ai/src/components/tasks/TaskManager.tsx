@@ -44,6 +44,8 @@ export function TaskManager({ userId }: TaskManagerProps) {
   }, [userId])
 
   const loadTasks = async () => {
+    if (!userId) return
+    
     setIsLoading(true)
     try {
       const { data, error } = await supabase
@@ -66,7 +68,7 @@ export function TaskManager({ userId }: TaskManagerProps) {
 
     try {
       if (editingTask) {
-        const { error } = await supabase
+        const { error } = await (supabase as any)
           .from('tasks')
           .update({
             title: formData.title,
@@ -79,7 +81,7 @@ export function TaskManager({ userId }: TaskManagerProps) {
 
         if (error) throw error
       } else {
-        const { error } = await supabase
+        const { error } = await (supabase as any)
           .from('tasks')
           .insert({
             user_id: userId,
@@ -103,7 +105,7 @@ export function TaskManager({ userId }: TaskManagerProps) {
 
   const deleteTask = async (taskId: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('tasks')
         .delete()
         .eq('id', taskId)
@@ -117,7 +119,7 @@ export function TaskManager({ userId }: TaskManagerProps) {
 
   const updateTaskStatus = async (taskId: string, status: Task['status']) => {
     try {
-      const { error } = await supabase
+      const { error } = await (supabase as any)
         .from('tasks')
         .update({ status })
         .eq('id', taskId)
@@ -393,7 +395,7 @@ function TaskCard({
   onDelete: () => void
   onStatusChange: (status: Task['status']) => void
   getPriorityColor: (priority: Task['priority']) => string
-  getStatusIcon: (status: Task['status']) => JSX.Element
+  getStatusIcon: (status: Task['status']) => React.ReactElement
 }) {
   return (
     <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={onEdit}>

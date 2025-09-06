@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 255 255 255;
+    --foreground: 0 0 0;
+    --primary: 236 72 153;
+    --secondary: 249 115 22;
+    --accent: 234 179 8;
+    --muted: 245 245 245;
+    --border: 229 229 229;
+    
+    /* Card */
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    
+    /* Popover */
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    
+    /* Primary - Blue */
+    --primary-old: 217 91% 60%;
+    --primary-foreground: 255 255 255;
+    
+    /* Destructive - Red */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    
+    /* Borders and inputs */
+    --input: 214 32% 91%;
+    --ring: 236 72 153;
+    
+    /* Radius */
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 18 18 18;
+    --foreground: 255 255 255;
+    --primary: 244 114 182;
+    --secondary: 251 146 60;
+    --accent: 252 211 77;
+    --muted: 38 38 38;
+    --border: 64 64 64;
+    
+    /* Card */
+    --card: 217 33% 17%;
+    --card-foreground: 210 40% 98%;
+    
+    /* Popover */
+    --popover: 217 33% 17%;
+    --popover-foreground: 210 40% 98%;
+    
+    /* Primary - Blue */
+    --primary-old: 217 91% 60%;
+    --primary-foreground: 255 255 255;
+    
+    /* Destructive - Red */
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+    
+    /* Borders and inputs */
+    --input: 217 33% 25%;
+    --ring: 244 114 182;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-white dark:bg-black text-black dark:text-white;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  .artifact-container {
+    @apply relative overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900;
+  }
+
+  .artifact-button {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md transition-all;
+    @apply bg-primary-pink-100 dark:bg-primary-pink-900/30 text-primary-pink-700 dark:text-primary-pink-300;
+    @apply hover:bg-primary-pink-200 dark:hover:bg-primary-pink-900/50;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-pink-500 focus:ring-offset-2;
+  }
+
+  .chat-message {
+    @apply relative p-4 rounded-lg animate-slide-up;
+  }
+
+  .gradient-primary {
+    @apply bg-gradient-to-r from-gold-400 via-gold-500 to-gold-600;
+  }
+}
+
+/* React Resizable Panels Styles */
+[data-panel-group] {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+[data-panel] {
+  overflow: hidden;
+}
+
+[data-panel-resize-handle] {
+  flex: 0 0 auto;
+  position: relative;
+  outline: none;
+  touch-action: none;
+}

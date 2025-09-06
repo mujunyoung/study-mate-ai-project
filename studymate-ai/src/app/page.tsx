@@ -2,370 +2,357 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { motion } from 'framer-motion'
 import { 
-  GraduationCap, 
-  MessageSquare, 
+  Sparkles, 
+  MessageCircle, 
   FileText, 
-  CheckSquare,
-  Sparkles,
-  Users,
-  Shield,
+  Brain, 
   Zap,
-  Clock,
-  Brain,
-  Target,
-  BookOpen
+  ArrowRight,
+  Star,
+  Users,
+  Trophy,
+  Rocket,
+  Heart,
+  Shield,
+  Globe,
+  Crown
 } from 'lucide-react'
 
-export default function Home() {
-  const [gradeIndex, setGradeIndex] = useState(0)
-  const grades = ['중', '고등', '대']
-  const gradeColors = [
-    'bg-gradient-to-r from-yellow-400 to-amber-500',
-    'bg-gradient-to-r from-purple-400 to-violet-500',
-    'bg-gradient-to-r from-pink-400 to-rose-500'
-  ]
-  const [isVisible, setIsVisible] = useState<{[key: string]: boolean}>({})
+export default function HomePage() {
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setGradeIndex((prev) => (prev + 1) % grades.length)
-    }, 2000)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const elements = document.querySelectorAll('.animate-on-scroll')
-      elements.forEach((el) => {
-        const rect = el.getBoundingClientRect()
-        const isInView = rect.top <= window.innerHeight * 0.75
-        if (isInView) {
-          setIsVisible(prev => ({ ...prev, [el.id]: true }))
-        }
-      })
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY })
     }
-
-    handleScroll()
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    window.addEventListener('mousemove', handleMouseMove)
+    return () => window.removeEventListener('mousemove', handleMouseMove)
   }, [])
+
+  const features = [
+    {
+      icon: Brain,
+      title: 'AI 학습 도우미',
+      description: '개인 맞춤형 학습 경험을 제공합니다',
+      gradient: 'from-gold-500 to-gold-600'
+    },
+    {
+      icon: MessageCircle,
+      title: '스마트 채팅',
+      description: '질문하고 즉시 답변을 받으세요',
+      gradient: 'from-gold-400 to-gold-500'
+    },
+    {
+      icon: FileText,
+      title: '문서 생성',
+      description: '에세이, 레포트를 쉽게 작성하세요',
+      gradient: 'from-gold-600 to-gold-700'
+    },
+    {
+      icon: Zap,
+      title: '즉시 피드백',
+      description: '실시간으로 학습 개선점을 받아보세요',
+      gradient: 'from-gold-500 to-gold-600'
+    }
+  ]
+
+  const stats = [
+    { icon: Users, value: '10,000+', label: '활성 사용자' },
+    { icon: Star, value: '4.9/5', label: '평균 평점' },
+    { icon: Trophy, value: '95%', label: '성적 향상률' },
+    { icon: Rocket, value: '24/7', label: '지원 가능' }
+  ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted overflow-hidden">
-      <header className="container mx-auto px-4 py-8 relative z-10">
-        <nav className="flex justify-between items-center">
-          <div className="flex items-center gap-2 hover:scale-105 transition-transform duration-300">
-            <GraduationCap className="h-8 w-8 text-primary animate-pulse" />
-            <span className="text-2xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
-              StudyMate AI
+    <div className="min-h-screen bg-white overflow-hidden">
+      {/* Subtle Animated Background */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div 
+          className="absolute w-96 h-96 rounded-full bg-gradient-to-r from-gold-200 to-gold-300 opacity-10 blur-3xl"
+          style={{
+            left: `${mousePosition.x * 0.05}px`,
+            top: `${mousePosition.y * 0.05}px`,
+            transform: 'translate(-50%, -50%)'
+          }}
+        />
+        <div 
+          className="absolute w-96 h-96 rounded-full bg-gradient-to-r from-gold-300 to-gold-400 opacity-10 blur-3xl"
+          style={{
+            right: `${-mousePosition.x * 0.05}px`,
+            bottom: `${-mousePosition.y * 0.05}px`,
+            transform: 'translate(50%, 50%)'
+          }}
+        />
+      </div>
+
+      {/* Navigation */}
+      <nav className="relative z-10 px-6 py-6 border-b border-gold-100">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex items-center gap-3"
+          >
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 flex items-center justify-center shadow-lg">
+              <Crown className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-2xl font-bold text-luxury-black-900">
+              StudyMate <span className="text-gold-500">AI</span>
             </span>
-          </div>
-          <div className="flex gap-4">
-            <Link href="/login">
-              <Button variant="ghost" className="hover:scale-105 transition-transform">
-                로그인
-              </Button>
-            </Link>
-            <Link href="/signup">
-              <Button className="hover:scale-105 transition-transform shadow-lg hover:shadow-xl">
-                회원가입
-              </Button>
-            </Link>
-          </div>
-        </nav>
-      </header>
+          </motion.div>
 
-      <main className="container mx-auto px-4 py-16">
-        <section className="text-center mb-16 relative">
-          {/* Animated Background Elements */}
-          <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute -top-10 -left-10 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
-            <div className="absolute -top-10 -right-10 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
-            <div className="absolute -bottom-10 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex items-center gap-4"
+          >
+            <Link 
+              href="/chat"
+              className="px-6 py-2.5 bg-gradient-to-r from-gold-500 to-gold-600 text-white rounded-full font-medium hover:shadow-glow-gold transform hover:scale-105 transition-all duration-200"
+            >
+              시작하기
+            </Link>
+          </motion.div>
+        </div>
+      </nav>
 
-          <div className="relative z-10">
-            <h1 className="text-6xl font-bold mb-6 animate-fade-in">
-              <span className={`inline-block transition-all duration-500 hover:scale-110 ${gradeColors[gradeIndex]} bg-clip-text text-transparent font-black`}>
-                {grades[gradeIndex]}학생
+      {/* Hero Section */}
+      <section className="relative z-10 px-6 py-20">
+        <div className="max-w-7xl mx-auto text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <h1 className="text-5xl md:text-7xl font-bold mb-6 text-luxury-black-900">
+              <span className="inline-block">AI와 함께하는</span>
+              <br />
+              <span className="bg-gradient-to-r from-gold-500 to-gold-600 bg-clip-text text-transparent">
+                프리미엄 학습
               </span>
-              <span className="text-primary">들을 위한</span>
             </h1>
-            <h2 className="text-4xl font-bold mb-6 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent animate-gradient">
-              시간절약 AI 학습도우미
-            </h2>
-            <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto animate-slide-up">
-              과제, 레포트, 발표자료까지! AI가 당신의 학습 시간을 
-              <span className="font-bold text-primary"> 70% 단축</span>시켜드립니다
-            </p>
             
-            <div className="flex gap-4 justify-center mb-8">
-              <Link href="/signup">
-                <Button size="lg" className="gap-2 hover:scale-110 transition-all duration-300 shadow-xl hover:shadow-2xl group">
-                  <Sparkles className="h-5 w-5 group-hover:rotate-180 transition-transform duration-500" />
-                  무료로 시작하기
-                </Button>
-              </Link>
-              <Link href="/login">
-                <Button size="lg" variant="outline" className="hover:scale-110 transition-all duration-300">
-                  로그인
-                </Button>
-              </Link>
-            </div>
+            <p className="text-xl md:text-2xl text-luxury-black-700 mb-8 max-w-3xl mx-auto">
+              당신만을 위한 AI 학습 파트너가 24시간 대기중입니다.
+              <br />
+              지금 바로 시작하고 학습의 즐거움을 경험하세요!
+            </p>
 
-            {/* Stats */}
-            <div className="flex justify-center gap-8 mt-12">
-              <div className="text-center hover:scale-110 transition-transform cursor-pointer">
-                <div className="text-3xl font-bold text-primary animate-counter">10,000+</div>
-                <div className="text-sm text-muted-foreground">활성 사용자</div>
-              </div>
-              <div className="text-center hover:scale-110 transition-transform cursor-pointer">
-                <div className="text-3xl font-bold text-primary animate-counter">50,000+</div>
-                <div className="text-sm text-muted-foreground">생성된 문서</div>
-              </div>
-              <div className="text-center hover:scale-110 transition-transform cursor-pointer">
-                <div className="text-3xl font-bold text-primary animate-counter">4.9/5</div>
-                <div className="text-sm text-muted-foreground">사용자 평점</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section 
-          id="features" 
-          className={`grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16 animate-on-scroll transition-all duration-1000 ${
-            isVisible['features'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
-          <div className="p-6 border rounded-xl bg-card hover:scale-105 hover:shadow-2xl transition-all duration-300 group cursor-pointer">
-            <MessageSquare className="h-10 w-10 text-primary mb-4 group-hover:scale-110 group-hover:rotate-12 transition-all" />
-            <h3 className="font-semibold text-lg mb-2">AI 대화</h3>
-            <p className="text-muted-foreground">
-              Claude와 GPT-4를 선택하여 학습 질문에 답변받으세요
-            </p>
-          </div>
-          
-          <div className="p-6 border rounded-xl bg-card hover:scale-105 hover:shadow-2xl transition-all duration-300 group cursor-pointer">
-            <FileText className="h-10 w-10 text-primary mb-4 group-hover:scale-110 group-hover:rotate-12 transition-all" />
-            <h3 className="font-semibold text-lg mb-2">문서 생성</h3>
-            <p className="text-muted-foreground">
-              PPT, 보고서, 편지 등 다양한 문서를 자동으로 생성합니다
-            </p>
-          </div>
-          
-          <div className="p-6 border rounded-xl bg-card hover:scale-105 hover:shadow-2xl transition-all duration-300 group cursor-pointer">
-            <CheckSquare className="h-10 w-10 text-primary mb-4 group-hover:scale-110 group-hover:rotate-12 transition-all" />
-            <h3 className="font-semibold text-lg mb-2">과제 관리</h3>
-            <p className="text-muted-foreground">
-              스마트한 과제 관리로 학습 효율을 높이세요
-            </p>
-          </div>
-          
-          <div className="p-6 border rounded-xl bg-card hover:scale-105 hover:shadow-2xl transition-all duration-300 group cursor-pointer">
-            <GraduationCap className="h-10 w-10 text-primary mb-4 group-hover:scale-110 group-hover:rotate-12 transition-all" />
-            <h3 className="font-semibold text-lg mb-2">맞춤형 학습</h3>
-            <p className="text-muted-foreground">
-              학년별 맞춤 설명으로 이해도를 높입니다
-            </p>
-          </div>
-        </section>
-
-        {/* New Benefits Section */}
-        <section 
-          id="benefits"
-          className={`py-16 animate-on-scroll transition-all duration-1000 ${
-            isVisible['benefits'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
-          <h2 className="text-3xl font-bold text-center mb-12">
-            왜 StudyMate AI를 선택해야 할까요?
-          </h2>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
-            <div className="text-center group hover:scale-110 transition-all duration-300">
-              <div className="bg-gradient-to-br from-blue-500 to-purple-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:rotate-12 transition-all">
-                <Clock className="h-8 w-8 text-white" />
-              </div>
-              <h4 className="font-semibold mb-2">시간 절약</h4>
-              <p className="text-muted-foreground text-sm">
-                과제 작성 시간을 70% 단축
-              </p>
-            </div>
-            
-            <div className="text-center group hover:scale-110 transition-all duration-300">
-              <div className="bg-gradient-to-br from-green-500 to-teal-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:rotate-12 transition-all">
-                <Brain className="h-8 w-8 text-white" />
-              </div>
-              <h4 className="font-semibold mb-2">똑똑한 AI</h4>
-              <p className="text-muted-foreground text-sm">
-                최신 AI 모델로 정확한 답변
-              </p>
-            </div>
-            
-            <div className="text-center group hover:scale-110 transition-all duration-300">
-              <div className="bg-gradient-to-br from-orange-500 to-red-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:rotate-12 transition-all">
-                <Target className="h-8 w-8 text-white" />
-              </div>
-              <h4 className="font-semibold mb-2">맞춤형 학습</h4>
-              <p className="text-muted-foreground text-sm">
-                학년별 최적화된 설명
-              </p>
-            </div>
-            
-            <div className="text-center group hover:scale-110 transition-all duration-300">
-              <div className="bg-gradient-to-br from-pink-500 to-purple-600 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:rotate-12 transition-all">
-                <BookOpen className="h-8 w-8 text-white" />
-              </div>
-              <h4 className="font-semibold mb-2">다양한 기능</h4>
-              <p className="text-muted-foreground text-sm">
-                PPT, 레포트, 과제 관리까지
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section 
-          id="trust"
-          className={`text-center py-16 border-t animate-on-scroll transition-all duration-1000 ${
-            isVisible['trust'] ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
-          <h2 className="text-3xl font-bold mb-12">왜 StudyMate AI인가요?</h2>
-          
-          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            <div className="text-center hover:scale-110 transition-all duration-300 group">
-              <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary/20 transition-all">
-                <Users className="h-8 w-8 text-primary group-hover:scale-110 transition-all" />
-              </div>
-              <h4 className="font-semibold mb-2">학년별 맞춤</h4>
-              <p className="text-muted-foreground text-sm">
-                중학생, 고등학생, 대학생 각각에 최적화된 설명
-              </p>
-            </div>
-            
-            <div className="text-center hover:scale-110 transition-all duration-300 group">
-              <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary/20 transition-all">
-                <Shield className="h-8 w-8 text-primary group-hover:scale-110 transition-all" />
-              </div>
-              <h4 className="font-semibold mb-2">안전한 학습</h4>
-              <p className="text-muted-foreground text-sm">
-                교육적이고 안전한 콘텐츠만 제공
-              </p>
-            </div>
-            
-            <div className="text-center hover:scale-110 transition-all duration-300 group">
-              <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary/20 transition-all">
-                <Zap className="h-8 w-8 text-primary group-hover:scale-110 transition-all" />
-              </div>
-              <h4 className="font-semibold mb-2">빠른 응답</h4>
-              <p className="text-muted-foreground text-sm">
-                실시간 스트리밍으로 즉각적인 답변
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="text-center py-16">
-          <div className="bg-gradient-to-r from-primary/10 to-purple-600/10 rounded-3xl p-12 hover:scale-105 transition-all duration-300">
-            <h2 className="text-3xl font-bold mb-4">
-              지금 바로 시작하세요!
-            </h2>
-            <p className="text-xl text-muted-foreground mb-8">
-              10,000명의 학생들이 이미 StudyMate AI와 함께하고 있습니다
-            </p>
-            <Link href="/signup">
-              <Button size="lg" className="gap-2 hover:scale-110 transition-all duration-300 shadow-xl hover:shadow-2xl">
-                <Sparkles className="h-5 w-5 animate-pulse" />
+            <motion.div 
+              className="flex flex-col sm:flex-row gap-4 justify-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Link 
+                href="/chat"
+                className="group px-8 py-4 bg-gradient-to-r from-gold-500 to-gold-600 text-white rounded-full font-semibold text-lg shadow-luxury hover:shadow-luxury-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center gap-2"
+              >
                 무료로 시작하기
-              </Button>
-            </Link>
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </Link>
+              
+              <button className="px-8 py-4 bg-white border-2 border-gold-500 text-gold-600 rounded-full font-semibold text-lg hover:bg-gold-50 hover:border-gold-600 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                더 알아보기
+              </button>
+            </motion.div>
+          </motion.div>
+
+          {/* Floating Icons */}
+          <div className="relative mt-20">
+            <motion.div
+              className="absolute -left-10 top-0"
+              animate={{ 
+                y: [0, -20, 0],
+                rotate: [0, 10, 0]
+              }}
+              transition={{ duration: 4, repeat: Infinity }}
+            >
+              <div className="w-20 h-20 rounded-2xl bg-gradient-to-r from-gold-400 to-gold-500 flex items-center justify-center shadow-luxury">
+                <Brain className="w-10 h-10 text-white" />
+              </div>
+            </motion.div>
+
+            <motion.div
+              className="absolute -right-10 top-10"
+              animate={{ 
+                y: [0, 20, 0],
+                rotate: [0, -10, 0]
+              }}
+              transition={{ duration: 5, repeat: Infinity }}
+            >
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 flex items-center justify-center shadow-luxury">
+                <Sparkles className="w-8 h-8 text-white" />
+              </div>
+            </motion.div>
           </div>
-        </section>
-      </main>
+        </div>
+      </section>
 
-      <footer className="container mx-auto px-4 py-8 border-t text-center text-muted-foreground">
-        <p>&copy; 2024 StudyMate AI. All rights reserved.</p>
+      {/* Features Section */}
+      <section className="relative z-10 px-6 py-20 bg-gradient-to-b from-white to-gold-50">
+        <div className="max-w-7xl mx-auto">
+          <motion.h2 
+            className="text-4xl md:text-5xl font-bold text-center mb-16"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+          >
+            <span className="text-luxury-black-900">프리미엄 </span>
+            <span className="bg-gradient-to-r from-gold-500 to-gold-600 bg-clip-text text-transparent">
+              기능들
+            </span>
+          </motion.h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {features.map((feature, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="group"
+              >
+                <div className="bg-white rounded-3xl p-6 hover:shadow-luxury transform hover:scale-105 transition-all duration-300 border border-gold-100">
+                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-r ${feature.gradient} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-lg`}>
+                    <feature.icon className="w-7 h-7 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold text-luxury-black-900 mb-2">
+                    {feature.title}
+                  </h3>
+                  <p className="text-luxury-black-600">
+                    {feature.description}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="relative z-10 px-6 py-20">
+        <div className="max-w-7xl mx-auto">
+          <div className="bg-gradient-to-r from-luxury-black-900 to-luxury-black-800 rounded-3xl p-1 shadow-luxury-lg">
+            <div className="bg-white rounded-3xl p-12">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                {stats.map((stat, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, scale: 0.5 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="text-center"
+                  >
+                    <stat.icon className="w-8 h-8 mx-auto mb-2 text-gold-500" />
+                    <div className="text-3xl font-bold bg-gradient-to-r from-gold-500 to-gold-600 bg-clip-text text-transparent">
+                      {stat.value}
+                    </div>
+                    <div className="text-luxury-black-600 mt-1">{stat.label}</div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Special Features */}
+      <section className="relative z-10 px-6 py-20 bg-gradient-to-b from-white to-gold-50">
+        <div className="max-w-7xl mx-auto">
+          <motion.h2 
+            className="text-4xl md:text-5xl font-bold text-center mb-16"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+          >
+            <span className="text-luxury-black-900">특별한 </span>
+            <span className="bg-gradient-to-r from-gold-500 to-gold-600 bg-clip-text text-transparent">
+              경험
+            </span>
+          </motion.h2>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-3xl p-8 hover:scale-105 transition-transform shadow-luxury border border-gold-100"
+            >
+              <Heart className="w-12 h-12 text-gold-500 mb-4" />
+              <h3 className="text-2xl font-bold mb-3 text-luxury-black-900">사용자 중심 디자인</h3>
+              <p className="text-luxury-black-700">
+                학생들의 피드백을 반영한 직관적이고 편리한 인터페이스
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-3xl p-8 hover:scale-105 transition-transform shadow-luxury border border-gold-100"
+            >
+              <Shield className="w-12 h-12 text-gold-500 mb-4" />
+              <h3 className="text-2xl font-bold mb-3 text-luxury-black-900">안전한 학습 환경</h3>
+              <p className="text-luxury-black-700">
+                교육적 콘텐츠만 제공하며 개인정보를 안전하게 보호합니다
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-3xl p-8 hover:scale-105 transition-transform shadow-luxury border border-gold-100"
+            >
+              <Globe className="w-12 h-12 text-gold-500 mb-4" />
+              <h3 className="text-2xl font-bold mb-3 text-luxury-black-900">글로벌 스탠다드</h3>
+              <p className="text-luxury-black-700">
+                최신 AI 기술로 세계적 수준의 학습 도구를 제공합니다
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="relative z-10 px-6 py-20">
+        <div className="max-w-4xl mx-auto text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="bg-gradient-to-r from-luxury-black-900 to-luxury-black-800 rounded-3xl p-12 shadow-luxury-lg"
+          >
+            <h2 className="text-4xl font-bold text-white mb-4">
+              지금 시작해보세요!
+            </h2>
+            <p className="text-xl text-gold-200 mb-8">
+              AI와 함께 더 스마트하게 학습하세요
+            </p>
+            <Link 
+              href="/chat"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-gold-500 text-white rounded-full font-bold text-lg hover:bg-gold-600 shadow-luxury transform hover:scale-105 transition-all duration-200"
+            >
+              무료로 시작하기
+              <Rocket className="w-5 h-5" />
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="relative z-10 px-6 py-12 border-t border-gold-100">
+        <div className="max-w-7xl mx-auto text-center">
+          <p className="text-luxury-black-600">
+            © 2024 StudyMate AI. 모든 권리 보유.
+          </p>
+        </div>
       </footer>
-
-      <style jsx>{`
-        @keyframes blob {
-          0% {
-            transform: translate(0px, 0px) scale(1);
-          }
-          33% {
-            transform: translate(30px, -50px) scale(1.1);
-          }
-          66% {
-            transform: translate(-20px, 20px) scale(0.9);
-          }
-          100% {
-            transform: translate(0px, 0px) scale(1);
-          }
-        }
-        @keyframes gradient {
-          0%, 100% {
-            background-position: 0% 50%;
-          }
-          50% {
-            background-position: 100% 50%;
-          }
-        }
-        @keyframes counter {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        @keyframes fade-in {
-          from {
-            opacity: 0;
-            transform: translateY(-20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        @keyframes slide-up {
-          from {
-            opacity: 0;
-            transform: translateY(40px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
-        .animate-gradient {
-          background-size: 200% 200%;
-          animation: gradient 4s ease infinite;
-        }
-        .animate-counter {
-          animation: counter 1s ease-out;
-        }
-        .animate-fade-in {
-          animation: fade-in 1s ease-out;
-        }
-        .animate-slide-up {
-          animation: slide-up 1s ease-out 0.2s both;
-        }
-      `}</style>
     </div>
-  );
+  )
 }

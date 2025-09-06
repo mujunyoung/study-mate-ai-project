@@ -45,11 +45,11 @@ export async function getCachedOrFresh(
       .eq('cache_key', cacheKey)
       .single()
     
-    if (data?.response) {
+    if ((data as any)?.response) {
       console.log('💾 Cache hit (Database)')
       // Redis에도 저장
-      await redis.set(cacheKey, data.response, { ex: 3600 }) // 1시간
-      return { type: 'db_cached', data: data.response }
+      await redis.set(cacheKey, (data as any).response, { ex: 3600 }) // 1시간
+      return { type: 'db_cached', data: (data as any).response }
     }
   } catch (error) {
     console.error('Supabase cache error:', error)
@@ -70,7 +70,7 @@ export async function saveToCaches(
     
     // Supabase 영구 저장
     const supabase = createClient()
-    await supabase.from('ai_cache').upsert({
+    await (supabase as any).from('ai_cache').upsert({
       cache_key: cacheKey,
       response: response,
       created_at: new Date().toISOString()

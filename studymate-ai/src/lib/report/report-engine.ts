@@ -147,7 +147,7 @@ export class ReportEngine {
     const paragraphs = section.content.split('\n\n')
     paragraphs.forEach(paragraph => {
       const lines = this.doc.splitTextToSize(paragraph.trim(), this.contentWidth)
-      lines.forEach(line => {
+      lines.forEach((line: string) => {
         this.checkPageBreak()
         this.doc.text(line, this.marginLeft, this.currentY)
         this.currentY += 6
@@ -173,7 +173,7 @@ export class ReportEngine {
       this.checkPageBreak()
       const text = `[${index + 1}] ${ref}`
       const lines = this.doc.splitTextToSize(text, this.contentWidth)
-      lines.forEach(line => {
+      lines.forEach((line: string) => {
         this.doc.text(line, this.marginLeft, this.currentY)
         this.currentY += 6
       })
@@ -227,7 +227,7 @@ export class ReportEngine {
     const sections: ReportSection[] = []
     const lines = content.split('\n')
     
-    let currentSection: ReportSection | null = null
+    let currentSection: ReportSection | null = null as ReportSection | null
     let currentContent: string[] = []
     
     lines.forEach(line => {
@@ -237,8 +237,8 @@ export class ReportEngine {
       
       if (h1Match || h2Match || h3Match) {
         if (currentSection) {
-          currentSection.content = currentContent.join('\n').trim()
-          sections.push(currentSection)
+          (currentSection as ReportSection).content = currentContent.join('\n').trim()
+          sections.push(currentSection as ReportSection)
         }
         
         currentSection = {
@@ -253,8 +253,8 @@ export class ReportEngine {
     })
     
     if (currentSection) {
-      currentSection.content = currentContent.join('\n').trim()
-      sections.push(currentSection)
+      (currentSection as ReportSection).content = currentContent.join('\n').trim()
+      sections.push(currentSection as ReportSection)
     }
     
     return sections

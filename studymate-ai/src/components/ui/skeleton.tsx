@@ -34,7 +34,7 @@ export function Skeleton({
       },
       transition: {
         duration: 1.5,
-        ease: "easeInOut",
+        ease: "easeInOut" as const,
         repeat: Infinity,
       }
     },
@@ -44,7 +44,7 @@ export function Skeleton({
       },
       transition: {
         duration: 1.5,
-        ease: "linear",
+        ease: "linear" as const,
         repeat: Infinity,
       }
     },

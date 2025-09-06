@@ -1,0 +1,184 @@
+/* Artifacts 스타일 */
+
+.artifacts-layout {
+  position: relative;
+  height: 100%;
+  width: 100%;
+}
+
+/* 분할선 스타일 */
+.artifacts-layout .splitter {
+  background: transparent;
+  width: 11px;
+  cursor: col-resize;
+  margin: 0 -5px;
+  position: relative;
+  z-index: 10;
+  transition: background-color 0.2s;
+}
+
+.artifacts-layout .splitter::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 1px;
+  background-color: var(--border);
+  transition: background-color 0.2s, width 0.2s;
+}
+
+.artifacts-layout .splitter:hover::before {
+  width: 3px;
+  background-color: hsl(var(--primary));
+}
+
+/* 패널 그림자 효과 */
+.artifacts-panel {
+  box-shadow: 
+    -4px 0 6px -1px rgba(0, 0, 0, 0.1),
+    -2px 0 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.dark .artifacts-panel {
+  box-shadow: 
+    -4px 0 6px -1px rgba(0, 0, 0, 0.5),
+    -2px 0 4px -1px rgba(0, 0, 0, 0.3);
+}
+
+/* 툴바 그라데이션 */
+.artifacts-toolbar {
+  background: linear-gradient(
+    180deg,
+    hsl(var(--background)) 0%,
+    hsl(var(--muted) / 0.3) 100%
+  );
+}
+
+/* 버튼 호버 효과 */
+.artifacts-toolbar button {
+  transition: all 0.2s ease;
+}
+
+.artifacts-toolbar button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* 아티팩트 참조 하이라이트 */
+.artifact-reference {
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--primary));
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-block;
+}
+
+.artifact-reference:hover {
+  background: hsl(var(--primary) / 0.2);
+  transform: scale(1.05);
+}
+
+/* 에디터 스타일 */
+.artifacts-editor {
+  font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+}
+
+/* 프리뷰 스타일 */
+.artifacts-preview {
+  padding: 1rem;
+  overflow: auto;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 768px) {
+  .artifacts-layout {
+    flex-direction: column;
+  }
+  
+  .artifacts-panel {
+    box-shadow: none;
+    border-top: 1px solid var(--border);
+  }
+  
+  .artifacts-toolbar {
+    padding: 0.5rem;
+  }
+  
+  .artifacts-toolbar button {
+    padding: 0.5rem;
+  }
+}
+
+/* 애니메이션 */
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.artifacts-panel-enter {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* 스크롤바 스타일 */
+.artifacts-preview::-webkit-scrollbar,
+.artifacts-editor::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.artifacts-preview::-webkit-scrollbar-track,
+.artifacts-editor::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.artifacts-preview::-webkit-scrollbar-thumb,
+.artifacts-editor::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 4px;
+}
+
+.artifacts-preview::-webkit-scrollbar-thumb:hover,
+.artifacts-editor::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* 전체화면 모드 */
+.artifacts-fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  background: hsl(var(--background));
+}
+
+/* 로딩 스켈레톤 */
+.artifacts-skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted) / 0.5) 25%,
+    hsl(var(--muted) / 0.3) 50%,
+    hsl(var(--muted) / 0.5) 75%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

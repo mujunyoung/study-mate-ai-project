@@ -1,286 +1,214 @@
-'use client'
+'use client';
 
-import React, { useState, useEffect, useRef, useMemo } from 'react'
-import { LiveProvider, LiveEditor, LiveError, LivePreview } from 'react-live'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import rehypeHighlight from 'rehype-highlight'
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
-import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { useTheme } from 'next-themes'
-import { useArtifacts } from '@/contexts/ArtifactsContext'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { 
-  AlertTriangle, 
-  RefreshCw,
-  ZoomIn,
-  ZoomOut,
-  Move,
-  Download
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
-import * as React_ from 'react'
+import React, { useState, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import rehypeHighlight from 'rehype-highlight';
+import { useTheme } from 'next-themes';
+import { cn } from '@/lib/utils';
+import { GradeLevel } from '@/lib/llm/ollama-client';
+import { DocumentType } from '@/lib/llm/prompts';
+import 'highlight.js/styles/github-dark.css';
+import 'katex/dist/katex.min.css';
 
 interface ArtifactsPreviewProps {
-  artifactId: string
-  className?: string
+  content: string;
+  type: DocumentType | 'markdown';
+  grade: GradeLevel;
+  className?: string;
 }
 
-// React Live scope - 사용 가능한 컴포넌트들
-const scope = {
-  React: React_,
-  useState: React_.useState,
-  useEffect: React_.useEffect,
-  useRef: React_.useRef,
-  useMemo: React_.useMemo,
-  useCallback: React_.useCallback
-}
+export default function ArtifactsPreview({ 
+  content, 
+  type, 
+  grade,
+  className 
+}: ArtifactsPreviewProps) {
+  const { theme } = useTheme();
+  const [zoom, setZoom] = useState(100);
 
-export function ArtifactsPreview({ artifactId, className }: ArtifactsPreviewProps) {
-  const { theme } = useTheme()
-  const { artifacts } = useArtifacts()
-  const artifact = artifacts.find(a => a.id === artifactId)
-  const [error, setError] = useState<string | null>(null)
-  const [zoom, setZoom] = useState(100)
-  const [isDragging, setIsDragging] = useState(false)
-  const [position, setPosition] = useState({ x: 0, y: 0 })
-  const iframeRef = useRef<HTMLIFrameElement>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
+  // Get grade-specific styles
+  const getGradeStyles = () => {
+    const baseStyles = "prose max-w-none";
+    
+    const gradeStyles = {
+      middle: {
+        prose: "prose-lg prose-headings:text-primary",
+        fontSize: "text-base md:text-lg",
+        spacing: "space-y-6",
+        colors: theme === 'dark' 
+          ? "prose-invert prose-p:text-gray-300 prose-headings:text-blue-400" 
+          : "prose-p:text-gray-700 prose-headings:text-blue-600"
+      },
+      high: {
+        prose: "prose prose-headings:text-primary",
+        fontSize: "text-base",
+        spacing: "space-y-5",
+        colors: theme === 'dark'
+          ? "prose-invert prose-p:text-gray-300 prose-headings:text-gray-100"
+          : "prose-p:text-gray-800 prose-headings:text-gray-900"
+      },
+      university: {
+        prose: "prose-sm prose-headings:text-primary",
+        fontSize: "text-sm md:text-base",
+        spacing: "space-y-4",
+        colors: theme === 'dark'
+          ? "prose-invert prose-p:text-gray-400 prose-headings:text-gray-200"
+          : "prose-p:text-gray-900 prose-headings:text-black"
+      }
+    };
 
-  useEffect(() => {
-    setError(null)
-    setZoom(100)
-    setPosition({ x: 0, y: 0 })
-  }, [artifactId])
+    const style = gradeStyles[grade];
+    return cn(baseStyles, style.prose, style.fontSize, style.spacing, style.colors);
+  };
 
-  if (!artifact) {
-    return (
-      <div className="flex items-center justify-center h-full text-muted-foreground">
-        아티팩트를 찾을 수 없습니다
-      </div>
-    )
-  }
-
-  // React 컴포넌트 렌더링
-  if (artifact.type === 'react') {
-    return (
-      <div className={cn('h-full overflow-auto', className)}>
-        <LiveProvider 
-          code={artifact.content} 
-          scope={scope}
-          theme={theme === 'dark' ? oneDark : undefined}
-        >
-          <div className="flex flex-col h-full">
-            <div className="flex-1 p-4 overflow-auto">
-              <ErrorBoundary>
-                <LivePreview />
-              </ErrorBoundary>
-              <LiveError className="mt-4 p-4 bg-destructive/10 text-destructive rounded-lg text-sm font-mono" />
-            </div>
-          </div>
-        </LiveProvider>
-      </div>
-    )
-  }
-
-  // HTML 렌더링
-  if (artifact.type === 'html') {
-    const htmlContent = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <style>
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-              margin: 0;
-              padding: 20px;
-              background: ${theme === 'dark' ? '#0a0a0a' : '#ffffff'};
-              color: ${theme === 'dark' ? '#ffffff' : '#000000'};
-            }
-          </style>
-        </head>
-        <body>
-          ${artifact.content}
-        </body>
-      </html>
-    `
-
-    return (
-      <div className={cn('h-full flex flex-col', className)}>
-        <div className="flex items-center gap-2 p-2 border-b">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setZoom(Math.max(zoom - 10, 50))}
-          >
-            <ZoomOut className="w-4 h-4" />
-          </Button>
-          <span className="text-sm">{zoom}%</span>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setZoom(Math.min(zoom + 10, 200))}
-          >
-            <ZoomIn className="w-4 h-4" />
-          </Button>
-        </div>
-        <div className="flex-1 overflow-auto p-4">
-          <iframe
-            ref={iframeRef}
-            srcDoc={htmlContent}
-            className="w-full h-full border-0 rounded-lg"
-            style={{ transform: `scale(${zoom / 100})`, transformOrigin: 'top left' }}
-            sandbox="allow-scripts"
-          />
-        </div>
-      </div>
-    )
-  }
-
-  // Markdown 렌더링
-  if (artifact.type === 'markdown') {
-    return (
-      <div className={cn('h-full overflow-auto p-6', className)}>
-        <div className="prose prose-slate dark:prose-invert max-w-none">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeHighlight]}
-            components={{
-              code({ node, inline, className, children, ...props }: any) {
-                const match = /language-(\w+)/.exec(className || '')
-                return !inline && match ? (
-                  <SyntaxHighlighter
-                    style={theme === 'dark' ? oneDark : undefined}
-                    language={match[1]}
-                    PreTag="div"
-                    {...props}
-                  >
-                    {String(children).replace(/\n$/, '')}
-                  </SyntaxHighlighter>
-                ) : (
-                  <code className={className} {...props}>
-                    {children}
-                  </code>
-                )
-              },
-              a: ({ href, children }) => (
-                <a href={href} target="_blank" rel="noopener noreferrer">
-                  {children}
-                </a>
-              )
-            }}
-          >
-            {artifact.content}
-          </ReactMarkdown>
-        </div>
-      </div>
-    )
-  }
-
-  // SVG 렌더링
-  if (artifact.type === 'svg') {
-    return (
-      <div 
-        ref={containerRef}
-        className={cn('h-full overflow-auto flex items-center justify-center p-4', className)}
-        style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
-      >
-        <div
-          style={{
-            transform: `scale(${zoom / 100}) translate(${position.x}px, ${position.y}px)`,
-            transformOrigin: 'center'
-          }}
-          dangerouslySetInnerHTML={{ __html: artifact.content }}
-        />
-        <div className="absolute top-4 right-4 flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => setZoom(Math.max(zoom - 10, 50))}
-          >
-            <ZoomOut className="w-4 h-4" />
-          </Button>
-          <span className="text-sm bg-background px-2 py-1 rounded">{zoom}%</span>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => setZoom(Math.min(zoom + 10, 200))}
-          >
-            <ZoomIn className="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
-    )
-  }
-
-  // Mermaid 다이어그램 (일단 코드로 표시)
-  if (artifact.type === 'mermaid') {
-    return (
-      <div className={cn('h-full overflow-auto p-4', className)}>
-        <Alert>
-          <AlertTriangle className="h-4 w-4" />
-          <AlertDescription>
-            Mermaid 다이어그램 렌더링은 준비 중입니다
-          </AlertDescription>
-        </Alert>
-        <pre className="mt-4 p-4 bg-muted rounded-lg overflow-auto">
-          <code>{artifact.content}</code>
-        </pre>
-      </div>
-    )
-  }
-
-  // 일반 코드 렌더링
-  return (
-    <div className={cn('h-full overflow-auto', className)}>
-      <div className="p-4">
-        <SyntaxHighlighter
-          language={artifact.language}
-          style={theme === 'dark' ? oneDark : undefined}
-          showLineNumbers
-          customStyle={{
-            margin: 0,
-            borderRadius: '0.5rem',
-            fontSize: '14px'
-          }}
-        >
-          {artifact.content}
-        </SyntaxHighlighter>
-      </div>
-    </div>
-  )
-}
-
-// 에러 바운더리 컴포넌트
-class ErrorBoundary extends React.Component<
-  { children: React.ReactNode },
-  { hasError: boolean; error: Error | null }
-> {
-  constructor(props: { children: React.ReactNode }) {
-    super(props)
-    this.state = { hasError: false, error: null }
-  }
-
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error }
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <Alert variant="destructive">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertDescription>
-            컴포넌트 렌더링 중 오류가 발생했습니다:
-            <pre className="mt-2 text-xs">{this.state.error?.message}</pre>
-          </AlertDescription>
-        </Alert>
-      )
+  // Render presentation mode for PPT type
+  const renderPresentation = () => {
+    if (type !== 'ppt' || !content.includes('---')) {
+      return null;
     }
 
-    return this.props.children
-  }
+    const slides = content.split('---').filter(s => s.trim());
+    
+    return (
+      <div className="space-y-8 p-8">
+        {slides.map((slide, index) => (
+          <div 
+            key={index}
+            className={cn(
+              "bg-card rounded-lg shadow-lg p-8 md:p-12 min-h-[400px]",
+              grade === 'middle' && "bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950 dark:to-purple-950",
+              grade === 'high' && "bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-950 dark:to-blue-950",
+              grade === 'university' && "bg-white dark:bg-gray-900 border"
+            )}
+            style={{ 
+              transform: `scale(${zoom / 100})`, 
+              transformOrigin: 'top left' 
+            }}
+          >
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm, remarkMath]}
+              rehypePlugins={[rehypeKatex, rehypeHighlight]}
+              components={{
+                h1: ({children}) => (
+                  <h1 className={cn(
+                    "font-bold mb-8",
+                    grade === 'middle' ? "text-4xl text-center text-blue-600 dark:text-blue-400" :
+                    grade === 'high' ? "text-3xl text-center" :
+                    "text-2xl"
+                  )}>{children}</h1>
+                ),
+                h2: ({children}) => (
+                  <h2 className={cn(
+                    "font-semibold mb-6",
+                    grade === 'middle' ? "text-3xl text-purple-600 dark:text-purple-400" :
+                    grade === 'high' ? "text-2xl" :
+                    "text-xl"
+                  )}>{children}</h2>
+                ),
+                h3: ({children}) => (
+                  <h3 className={cn(
+                    "font-medium mb-4",
+                    grade === 'middle' ? "text-2xl text-green-600 dark:text-green-400" :
+                    grade === 'high' ? "text-xl" :
+                    "text-lg"
+                  )}>{children}</h3>
+                ),
+                ul: ({children}) => (
+                  <ul className={cn(
+                    "list-disc list-inside space-y-2",
+                    grade === 'middle' ? "text-lg" :
+                    grade === 'high' ? "text-base" :
+                    "text-sm"
+                  )}>{children}</ul>
+                ),
+                p: ({children}) => (
+                  <p className={cn(
+                    "leading-relaxed mb-4",
+                    grade === 'middle' ? "text-lg" :
+                    grade === 'high' ? "text-base" :
+                    "text-sm"
+                  )}>{children}</p>
+                )
+              }}
+            >
+              {slide}
+            </ReactMarkdown>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  // Render document mode (default)
+  const renderDocument = () => {
+    return (
+      <div 
+        className={cn(
+          getGradeStyles(),
+          "p-8",
+          className
+        )}
+        style={{ 
+          transform: `scale(${zoom / 100})`, 
+          transformOrigin: 'top left' 
+        }}
+      >
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm, remarkMath]}
+          rehypePlugins={[rehypeKatex, rehypeHighlight]}
+          components={{
+            code: ({className, children, ...props}) => {
+              const match = /language-(\w+)/.exec(className || '');
+              const lang = match ? match[1] : '';
+              
+              if (lang === 'mermaid') {
+                return (
+                  <div className="mermaid my-4">
+                    {String(children).replace(/\n$/, '')}
+                  </div>
+                );
+              }
+              
+              return className ? (
+                <code className={cn(className, 'rounded')} {...props}>
+                  {children}
+                </code>
+              ) : (
+                <code className="bg-muted rounded px-1 py-0.5" {...props}>
+                  {children}
+                </code>
+              );
+            },
+            // Grade-specific component styling
+            h1: grade === 'middle' ? ({children}) => (
+              <h1 className="text-3xl font-bold mb-6 text-primary flex items-center gap-2">
+                {children}
+              </h1>
+            ) : undefined,
+            h2: grade === 'middle' ? ({children}) => (
+              <h2 className="text-2xl font-semibold mb-4 text-primary/90">
+                {children}
+              </h2>
+            ) : undefined,
+            p: grade === 'middle' ? ({children}) => (
+              <p className="text-base leading-relaxed mb-4">
+                {children}
+              </p>
+            ) : undefined
+          }}
+        >
+          {content}
+        </ReactMarkdown>
+      </div>
+    );
+  };
+
+  return (
+    <div className="h-full w-full overflow-auto bg-background">
+      {type === 'ppt' ? renderPresentation() : renderDocument()}
+    </div>
+  );
 }

@@ -29,8 +29,7 @@ export function Sidebar({ conversations = [], onNewChat }: SidebarProps) {
   const pathname = usePathname()
 
   const menuItems = [
-    { icon: MessageSquare, label: '채팅', href: '/chat' },
-    { icon: Code, label: 'AI + Artifacts', href: '/chat/with-artifacts' },
+    { icon: MessageSquare, label: 'AI 채팅', href: '/chat' },
     { icon: FileText, label: '문서', href: '/documents' },
     { icon: CheckSquare, label: '과제', href: '/tasks' },
     { icon: Settings, label: '설정', href: '/settings' },

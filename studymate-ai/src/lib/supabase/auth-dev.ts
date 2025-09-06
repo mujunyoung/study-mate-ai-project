@@ -33,7 +33,7 @@ export async function signUpDev(email: string, password: string, name: string, g
 
     if (!signInError && signInData.user) {
       // Create user profile
-      await supabase
+      await (supabase as any)
         .from('users')
         .insert({
           id: signInData.user.id,
@@ -87,7 +87,7 @@ export async function signInDev(email: string, password: string) {
 
     // If profile doesn't exist, create it
     if (!profile) {
-      await supabase
+      await (supabase as any)
         .from('users')
         .insert({
           id: data.user.id,

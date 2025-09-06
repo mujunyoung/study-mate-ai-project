@@ -1,5 +1,5 @@
 import { createClient } from './client'
-import { GradeLevel } from '@/types'
+import { GradeLevel, User } from '@/types'
 
 export async function signUp(email: string, password: string, name: string, gradeLevel: GradeLevel) {
   const supabase = createClient()
@@ -89,6 +89,41 @@ export async function signIn(email: string, password: string) {
   return { data }
 }
 
+export async function getUser(): Promise<User | null> {
+  const supabase = createClient()
+  
+  const { data: { user } } = await supabase.auth.getUser()
+  
+  if (!user) return null
+  
+  // Get user profile from database
+  const { data: profile } = await supabase
+    .from('users')
+    .select('*')
+    .eq('id', user.id)
+    .single()
+  
+  if (profile) {
+    return {
+      id: profile.id,
+      email: profile.email,
+      name: profile.name,
+      grade_level: profile.grade_level,
+      created_at: profile.created_at,
+      subscription_tier: profile.subscription_tier
+    }
+  }
+  
+  // Fallback to auth user data
+  return {
+    id: user.id,
+    email: user.email || '',
+    name: user.user_metadata?.name || 'User',
+    grade_level: user.user_metadata?.grade_level || 'high',
+    created_at: user.created_at || new Date().toISOString()
+  }
+}
+
 export async function signOut() {
   const supabase = createClient()
   const { error } = await supabase.auth.signOut()
@@ -100,47 +135,6 @@ export async function signOut() {
   return { success: true }
 }
 
-export async function getUser() {
-  const supabase = createClient()
-  
-  const { data: { user }, error } = await supabase.auth.getUser()
-  
-  if (error || !user) {
-    return null
-  }
-
-  // Try to get the user profile
-  let { data: profile, error: profileError } = await supabase
-    .from('users')
-    .select('*')
-    .eq('id', user.id)
-    .single()
-
-  // If profile doesn't exist, create it
-  if (!profile && user.user_metadata) {
-    const { error: insertError } = await supabase
-      .from('users')
-      .insert({
-        id: user.id,
-        email: user.email!,
-        name: user.user_metadata.name || 'User',
-        grade_level: user.user_metadata.grade_level || 'high'
-      })
-    
-    if (!insertError) {
-      // Fetch the newly created profile
-      const { data: newProfile } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', user.id)
-        .single()
-      
-      profile = newProfile
-    }
-  }
-
-  return profile
-}
 
 export async function updateProfile(updates: {
   name?: string

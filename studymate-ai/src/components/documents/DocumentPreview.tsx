@@ -128,7 +128,7 @@ export function DocumentPreview({
     const extension = document.type === 'ppt' ? 'md' : 'txt'
     const blob = new Blob([document.content], { type: 'text/plain;charset=utf-8' })
     const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
+    const link = window.document.createElement('a')
     link.href = url
     link.download = `${document.title}.${extension}`
     link.click()
@@ -138,8 +138,8 @@ export function DocumentPreview({
   const handleFullscreen = () => {
     if (!isFullscreen && containerRef.current) {
       containerRef.current.requestFullscreen?.()
-    } else if (document.fullscreenElement) {
-      document.exitFullscreen?.()
+    } else if (window.document.fullscreenElement) {
+      window.document.exitFullscreen?.()
     }
     setIsFullscreen(!isFullscreen)
   }

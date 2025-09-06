@@ -31,7 +31,7 @@ export class FileProcessor {
     }
 
     let content = ''
-    let metadata = {
+    let metadata: any = {
       name: file.name,
       type: file.type,
       size: file.size

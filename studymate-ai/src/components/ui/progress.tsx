@@ -37,7 +37,7 @@ export function Progress({
     },
     transition: {
       duration: 1,
-      ease: 'linear',
+      ease: 'linear' as const,
       repeat: Infinity
     }
   } : {}
@@ -62,7 +62,7 @@ export function Progress({
           )}
           initial={animated ? { width: 0 } : { width: `${percentage}%` }}
           animate={{ width: `${percentage}%` }}
-          transition={animated ? { duration: 0.5, ease: 'easeOut' } : undefined}
+          transition={animated ? { duration: 0.5, ease: 'easeOut' as const } : undefined}
           {...stripedAnimation}
         />
       </div>

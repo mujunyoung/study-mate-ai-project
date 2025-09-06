@@ -1,7 +1,7 @@
 "use client"
 
 import { useParams } from 'next/navigation'
-import { ChatInterface } from '@/components/chat/ChatInterface'
+import { IntegratedChatInterface } from '@/components/chat/IntegratedChatInterface'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
 
@@ -17,7 +17,7 @@ export default function ConversationPage() {
         <Header user={null} />
         
         <main className="flex-1 overflow-hidden">
-          <ChatInterface conversationId={conversationId} />
+          <IntegratedChatInterface conversationId={conversationId} />
         </main>
       </div>
     </div>

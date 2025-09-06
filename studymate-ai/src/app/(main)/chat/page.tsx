@@ -7,26 +7,20 @@ import { getConversations } from '@/lib/supabase/conversations'
 import { User, Conversation } from '@/types'
 import { Skeleton } from '@/components/ui/skeleton'
 
-// Lazy load the chat interface for better performance
-const OptimizedChatInterface = dynamic(
-  () => import('@/components/chat/OptimizedChatInterface').then(mod => ({ default: mod.OptimizedChatInterface })),
+// Load the new integrated chat interface with artifacts
+const IntegratedChatInterface = dynamic(
+  () => import('@/components/chat/IntegratedChatInterface').then(mod => ({ default: mod.IntegratedChatInterface })),
   {
     loading: () => (
-      <div className="h-screen flex items-center justify-center">
-        <Skeleton className="h-full w-full" />
-      </div>
-    ),
-    ssr: false
-  }
-)
-
-// Keep the enhanced interface as fallback
-const EnhancedChatInterface = dynamic(
-  () => import('@/components/chat/EnhancedChatInterface').then(mod => ({ default: mod.EnhancedChatInterface })),
-  {
-    loading: () => (
-      <div className="h-screen flex items-center justify-center">
-        <Skeleton className="h-full w-full" />
+      <div className="h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-yellow-50 to-purple-50">
+        <div className="text-center">
+          <div className="flex gap-2 justify-center mb-4">
+            <span className="w-3 h-3 bg-orange-500 rounded-full animate-bounce" />
+            <span className="w-3 h-3 bg-yellow-500 rounded-full animate-bounce delay-100" />
+            <span className="w-3 h-3 bg-purple-500 rounded-full animate-bounce delay-200" />
+          </div>
+          <p className="text-gray-600">채팅 인터페이스를 불러오는 중...</p>
+        </div>
       </div>
     ),
     ssr: false
@@ -37,16 +31,9 @@ export default function ChatPage() {
   const [user, setUser] = useState<User | null>(null)
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [currentConversation, setCurrentConversation] = useState<Conversation | null>(null)
-  const [useOptimized, setUseOptimized] = useState(true)
 
   useEffect(() => {
     loadUserAndConversations()
-    
-    // Check if user prefers reduced motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) {
-      setUseOptimized(false)
-    }
   }, [])
 
   const loadUserAndConversations = async () => {
@@ -66,7 +53,7 @@ export default function ChatPage() {
 
   return (
     <div className="h-screen overflow-hidden">
-      <EnhancedChatInterface
+      <IntegratedChatInterface
         conversationId={currentConversation?.id}
       />
     </div>
