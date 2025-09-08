@@ -15,6 +15,13 @@ const nextConfig = {
     },
   },
   
+  // Allow dev origins for Replit proxy
+  allowedDevOrigins: [
+    'bef85dd8-d612-40d9-9dfa-0f633042bf49-00-2un0x2ili4qea.pike.replit.dev',
+    '127.0.0.1',
+    'localhost'
+  ],
+  
   webpack: (config, { isServer }) => {
     if (!isServer) {
       // Don't resolve 'fs' module on the client to prevent this error on build
