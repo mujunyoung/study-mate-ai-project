@@ -11,7 +11,7 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['framer-motion', 'zustand'],
     serverActions: {
-      allowedOrigins: true,
+      allowedOrigins: ["*"],
     },
   },
   
