@@ -310,7 +310,13 @@ async function saveToDatabase(
   assistantMessage: string
 ) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
+    
+    // Check if supabase is configured
+    if (!supabase) {
+      console.log('Supabase not configured, skipping database save');
+      return;
+    }
     
     // Save user message
     await supabase
