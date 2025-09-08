@@ -295,7 +295,102 @@ Sincerely,
 [Contact Information]
 
 Enclosures: [if applicable]
-CC: [if applicable]`
+CC: [if applicable]`,
+      essay: `# Research Essay: [Topic]
+
+## Abstract
+This essay examines...
+
+## Introduction
+### Background
+### Thesis Statement
+### Research Questions
+
+## Literature Review
+### Previous Studies
+### Theoretical Framework
+
+## Main Arguments
+### Argument 1: [Title]
+[Supporting evidence and analysis]
+
+### Argument 2: [Title]
+[Supporting evidence and analysis]
+
+### Argument 3: [Title]
+[Supporting evidence and analysis]
+
+## Discussion
+### Implications
+### Limitations
+
+## Conclusion
+### Summary of Findings
+### Future Research Directions
+
+## References
+[APA Style References]`,
+      summary: `# Executive Summary: [Title]
+
+## Overview
+[Brief context and purpose]
+
+## Key Findings
+1. [Finding 1]
+2. [Finding 2]
+3. [Finding 3]
+
+## Analysis
+### Strengths
+- [Point 1]
+- [Point 2]
+
+### Challenges
+- [Point 1]
+- [Point 2]
+
+## Recommendations
+1. [Recommendation 1]
+   - Implementation steps
+   - Expected outcomes
+
+2. [Recommendation 2]
+   - Implementation steps
+   - Expected outcomes
+
+## Conclusion
+[Final thoughts and next steps]`,
+      qa: `# Academic Q&A Session
+
+## Question 1
+**Q:** [Research question or theoretical inquiry]
+
+**A:** [Comprehensive academic response with citations]
+
+### Follow-up Discussion
+[Additional insights and clarifications]
+
+---
+
+## Question 2
+**Q:** [Methodological or analytical question]
+
+**A:** [Detailed explanation with examples]
+
+### Related Concepts
+- [Concept 1]
+- [Concept 2]
+
+---
+
+## Question 3
+**Q:** [Critical evaluation question]
+
+**A:** [In-depth analysis with multiple perspectives]
+
+### References
+- [Source 1]
+- [Source 2]`
     }
   };
 

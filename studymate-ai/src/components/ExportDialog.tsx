@@ -364,7 +364,7 @@ type: ${documentType}
                 <Checkbox
                   id="pageNumbers"
                   checked={options.includePageNumbers}
-                  onCheckedChange={(checked) =>
+                  onCheckedChange={(checked: boolean) =>
                     setOptions({ ...options, includePageNumbers: checked as boolean })
                   }
                 />
@@ -378,7 +378,7 @@ type: ${documentType}
                 <Checkbox
                   id="toc"
                   checked={options.includeTableOfContents}
-                  onCheckedChange={(checked) =>
+                  onCheckedChange={(checked: boolean) =>
                     setOptions({ ...options, includeTableOfContents: checked as boolean })
                   }
                 />
@@ -392,7 +392,7 @@ type: ${documentType}
                 <Checkbox
                   id="watermark"
                   checked={options.includeWatermark}
-                  onCheckedChange={(checked) =>
+                  onCheckedChange={(checked: boolean) =>
                     setOptions({ ...options, includeWatermark: checked as boolean })
                   }
                 />
@@ -557,7 +557,7 @@ type: ${documentType}
               <Checkbox
                 id="metadata"
                 checked={options.includeMetadata}
-                onCheckedChange={(checked) =>
+                onCheckedChange={(checked: boolean) =>
                   setOptions({ ...options, includeMetadata: checked as boolean })
                 }
               />

@@ -543,7 +543,7 @@ export default ExampleComponent;
               <h2 className="font-semibold text-luxury-black-900">실시간 피드백</h2>
               <div className="flex items-center gap-2">
                 <GradeSelector 
-                  selectedGrade={targetGrade} 
+                  grade={targetGrade} 
                   onGradeChange={setTargetGrade} 
                 />
                 <Button
