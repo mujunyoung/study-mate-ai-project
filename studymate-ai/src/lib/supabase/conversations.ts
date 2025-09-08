@@ -11,6 +11,10 @@ export async function createConversation(
 ): Promise<Conversation | null> {
   const supabase = createClient()
   
+  if (!supabase) {
+    return null // Return null if Supabase not configured
+  }
+  
   const { data, error } = await supabase
     .from('conversations')
     .insert({
@@ -31,6 +35,10 @@ export async function createConversation(
 
 export async function getConversations(userId: string): Promise<Conversation[]> {
   const supabase = createClient()
+  
+  if (!supabase) {
+    return [] // Return empty array if Supabase not configured
+  }
   
   const { data, error } = await supabase
     .from('conversations')

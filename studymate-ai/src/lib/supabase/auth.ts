@@ -4,6 +4,10 @@ import { GradeLevel, User } from '@/types'
 export async function signUp(email: string, password: string, name: string, gradeLevel: GradeLevel) {
   const supabase = createClient()
   
+  if (!supabase) {
+    return { error: 'Supabase not configured. Using demo mode.' }
+  }
+  
   // First, sign up the user with Supabase Auth
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email,
@@ -55,6 +59,10 @@ export async function signUp(email: string, password: string, name: string, grad
 export async function signIn(email: string, password: string) {
   const supabase = createClient()
   
+  if (!supabase) {
+    return { error: 'Supabase not configured. Using demo mode.' }
+  }
+  
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password
@@ -91,6 +99,18 @@ export async function signIn(email: string, password: string) {
 
 export async function getUser(): Promise<User | null> {
   const supabase = createClient()
+  
+  if (!supabase) {
+    // Return mock user for development without Supabase
+    return {
+      id: 'dev-user-001',
+      email: 'student@studymate.ai',
+      name: '개발 사용자',
+      grade_level: 'high',
+      created_at: new Date().toISOString(),
+      subscription_tier: 'free'
+    }
+  }
   
   const { data: { user } } = await supabase.auth.getUser()
   
