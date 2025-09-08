@@ -310,11 +310,17 @@ async function saveToDatabase(
   assistantMessage: string
 ) {
   try {
+    // Skip if Supabase environment variables are not configured
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      console.log('Supabase not configured, skipping database save');
+      return;
+    }
+    
     const supabase = await createClient();
     
-    // Check if supabase is configured
+    // Double check if supabase client is available
     if (!supabase) {
-      console.log('Supabase not configured, skipping database save');
+      console.log('Supabase client not available');
       return;
     }
     
