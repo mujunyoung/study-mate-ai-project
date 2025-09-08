@@ -72,7 +72,10 @@ const getTemplate = (grade: GradeLevel, docType: DocumentType | 'markdown'): str
 ## 4. 참고자료
 - 자료 1
 - 자료 2`,
-      letter: `안녕하세요! 😊
+      letter: `안녕하세요!\n\n편지 내용을 작성하세요...\n\n감사합니다.`,
+      essay: `# 에세이 제목\n\n## 서론\n내용...\n\n## 본론\n내용...\n\n## 결론\n내용...`,
+      summary: `# 요약\n\n주요 내용을 요약합니다...`,
+      qa: `# Q&A\n\n**Q1:** 질문?\n**A1:** 답변\n\n**Q2:** 질문?\n**A2:** 답변`
 
 [받는 사람]께,
 
@@ -83,7 +86,11 @@ const getTemplate = (grade: GradeLevel, docType: DocumentType | 'markdown'): str
 [마무리 인사]
 
 [보내는 사람] 올림
-[날짜]`
+[날짜]`,
+      letter: `[날짜]\n\n[수신자]\n[직함/소속]\n\n안녕하십니까,\n\n[인사말 및 자기소개]\n\n[본문 - 용건]\n\n[마무리]\n\n감사합니다.\n\n[발신자]\n[소속]\n[연락처]`,
+      essay: `# 에세이 제목\n\n## 서론\n내용...\n\n## 본론\n내용...\n\n## 결론\n내용...`,
+      summary: `# 요약\n\n주요 내용을 요약합니다...`,
+      qa: `# Q&A\n\n**Q1:** 질문?\n**A1:** 답변\n\n**Q2:** 질문?\n**A2:** 답변`
     },
     high: {
       ppt: `# 발표 제목
@@ -163,7 +170,10 @@ const getTemplate = (grade: GradeLevel, docType: DocumentType | 'markdown'): str
 
 [발신자]
 [소속]
-[연락처]`
+[연락처]`,
+      essay: `# 차별화된 에세이 제목\n\n## 서론\n본 에세이에서는...\n\n## 본론\n### 1. 첫 번째 논점\n### 2. 두 번째 논점\n\n## 결론\n따라서...`,
+      summary: `# 요약\n\n## 핵심 요약\n주요 내용...\n\n## 세부 사항\n- 항목 1\n- 항목 2`,
+      qa: `# Q&A\n\n**Q1:** 구체적인 질문?\n**A1:** 상세한 답변\n\n**Q2:** 추가 질문?\n**A2:** 추가 답변`
     },
     university: {
       ppt: `# Title

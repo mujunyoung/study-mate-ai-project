@@ -101,7 +101,7 @@ export default function AIAssistPanel({
     try {
       const response = await sendMessage(
         customPrompt || improvementPrompts[improvementType],
-        { documentType, grade }
+        grade
       );
       setSuggestions(response);
     } catch (error) {
@@ -134,10 +134,7 @@ export default function AIAssistPanel({
     원본 텍스트:\n${textToAdjust}`;
 
     try {
-      const response = await sendMessage(prompt, { 
-        documentType, 
-        grade: targetGrade 
-      });
+      const response = await sendMessage(prompt, targetGrade);
       
       // Process with document processor for vocabulary check
       const processed = await processDocument(response, targetGrade);
@@ -167,7 +164,7 @@ export default function AIAssistPanel({
     try {
       const response = await sendMessage(
         referencePrompts[grade],
-        { documentType, grade }
+        grade
       );
       setSuggestions(response);
     } catch (error) {

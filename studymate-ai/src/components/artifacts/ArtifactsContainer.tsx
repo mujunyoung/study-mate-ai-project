@@ -186,10 +186,7 @@ export default function ArtifactsContainer() {
     setInput('');
     
     // Generate with document type context
-    await sendMessage(input, {
-      documentType: documentType !== 'markdown' ? documentType : undefined,
-      grade
-    });
+    await sendMessage(input, grade);
     
     // Add assistant message with response
     if (currentResponse) {
