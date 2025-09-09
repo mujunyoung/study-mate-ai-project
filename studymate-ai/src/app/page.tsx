@@ -401,13 +401,23 @@ export default function HomePage() {
             <p className="text-xl text-gold-200 mb-8">
               AI와 함께 더 스마트하게 학습하세요
             </p>
-            <Link 
-              href="/chat"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-gold-500 text-white rounded-full font-bold text-lg hover:bg-gold-600 shadow-luxury transform hover:scale-105 transition-all duration-200"
-            >
-              무료로 시작하기
-              <Rocket className="w-5 h-5" />
-            </Link>
+            {isLoggedIn ? (
+              <Link 
+                href="/chat"
+                className="inline-flex items-center gap-2 px-8 py-4 bg-gold-500 text-white rounded-full font-bold text-lg hover:bg-gold-600 shadow-luxury transform hover:scale-105 transition-all duration-200"
+              >
+                학습 시작하기
+                <Rocket className="w-5 h-5" />
+              </Link>
+            ) : (
+              <button 
+                onClick={() => setShowLoginModal(true)}
+                className="inline-flex items-center gap-2 px-8 py-4 bg-gold-500 text-white rounded-full font-bold text-lg hover:bg-gold-600 shadow-luxury transform hover:scale-105 transition-all duration-200"
+              >
+                무료로 시작하기
+                <Rocket className="w-5 h-5" />
+              </button>
+            )}
           </motion.div>
         </div>
       </section>
@@ -420,6 +430,12 @@ export default function HomePage() {
           </p>
         </div>
       </footer>
+
+      {/* 로그인 모달 */}
+      <LoginModal 
+        isOpen={showLoginModal} 
+        onClose={() => setShowLoginModal(false)} 
+      />
     </div>
   )
 }
