@@ -1,13 +1,13 @@
 # StudyMate AI - 핵심 코드 스니펫
 
-## 📚 프로젝트 개요
+## 프로젝트 개요
 AI 기반 학습 도우미 플랫폼으로 한국 학생들을 위한 맞춤형 교육 지원 시스템
 
 **기술 스택**: Next.js 15, TypeScript, Tailwind CSS, Supabase, Claude/GPT API, Redis Cache
 
 ---
 
-## 🎯 1. 다중 AI 모델 통합 시스템
+## 1. 다중 AI 모델 통합 시스템
 
 ### AI 모델 라우터 - 동적 모델 선택 로직
 ```typescript
@@ -87,7 +87,7 @@ const handleSendMessage = async () => {
 
 ---
 
-## 🚀 2. 3계층 캐싱 시스템
+## 2. 3계층 캐싱 시스템
 
 ### 지능형 캐시 전략 구현
 ```typescript
@@ -118,7 +118,7 @@ export async function getCachedOrFresh(
     if (redis) {
       const cached = await redis.get(cacheKey)
       if (cached && typeof cached === 'string') {
-        console.log('🎯 Cache hit (Redis)')
+        console.log('Cache hit (Redis)')
         return { type: 'cached', data: cached }
       }
     }
@@ -136,7 +136,7 @@ export async function getCachedOrFresh(
       .single()
     
     if (data?.response) {
-      console.log('💾 Cache hit (Database)')
+      console.log('Cache hit (Database)')
       // Redis에 복사하여 다음 요청 가속화
       if (redis) {
         await redis.set(cacheKey, data.response, { ex: 3600 })
@@ -148,7 +148,7 @@ export async function getCachedOrFresh(
   }
   
   // L3: 캐시 미스 - AI API 직접 호출 필요
-  console.log('🔄 Cache miss - Need fresh data')
+  console.log('Cache miss - Need fresh data')
   return { type: 'fresh', data: null, cacheKey }
 }
 
@@ -169,7 +169,7 @@ export async function getCacheStats() {
 
 ---
 
-## 📝 3. Artifacts 시스템 (코드/문서 실시간 편집)
+## 3. Artifacts 시스템 (코드/문서 실시간 편집)
 
 ### Monaco Editor 통합 실시간 편집기
 ```typescript
@@ -253,7 +253,7 @@ export function ArtifactRenderer({ artifact, onEdit }: Props) {
 
 ---
 
-## 📊 4. 문서 자동 생성 시스템
+## 4. 문서 자동 생성 시스템
 
 ### PPT 생성 엔진
 ```typescript
@@ -387,7 +387,7 @@ function adjustVocabularyLevel(
 
 ---
 
-## 🔐 5. 비용 최적화 시스템
+## 5. 비용 최적화 시스템
 
 ### API 비용 관리 및 모니터링
 ```typescript
@@ -481,7 +481,7 @@ export class BudgetManager {
 
 ---
 
-## 🎨 6. 학년별 UI/UX 적응 시스템
+## 6. 학년별 UI/UX 적응 시스템
 
 ### 동적 테마 및 인터페이스 조정
 ```typescript
@@ -518,9 +518,9 @@ export function getGradeConfiguration(grade: Grade): GradeConfig {
         useEmoji: true          // 이모지로 이해도 향상
       },
       examples: {
-        math: '2차 방정식을 쉽게 풀어보아요! 📐',
-        science: '광합성이 뭔지 그림으로 알아봐요! 🌱',
-        english: '영어 단어를 게임처럼 외워봐요! 🎮'
+        math: '2차 방정식을 쉽게 풀어보아요!',
+        science: '광합성이 뭔지 그림으로 알아봐요!',
+        english: '영어 단어를 게임처럼 외워봐요!'
       }
     },
     
@@ -599,7 +599,7 @@ export function GradeAdaptiveInterface({ userGrade }: Props) {
 
 ---
 
-## 📈 성능 최적화 하이라이트
+## 성능 최적화 하이라이트
 
 ### 주요 성능 지표
 - **응답 시간**: Redis 캐시 적중 시 10ms 이하
@@ -615,8 +615,8 @@ export function GradeAdaptiveInterface({ userGrade }: Props) {
 
 ---
 
-## 🔗 전체 소스코드
+## 전체 소스코드
 GitHub: [StudyMate AI Repository](https://github.com/yourusername/studymate-ai)
 
-## 📝 라이선스
+## 라이선스
 MIT License
