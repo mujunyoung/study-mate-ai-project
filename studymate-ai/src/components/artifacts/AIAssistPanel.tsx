@@ -108,8 +108,7 @@ export default function AIAssistPanel({
 
     try {
       await sendMessage(
-        customPrompt || improvementPrompts[improvementType],
-        { grade }
+        customPrompt || improvementPrompts[improvementType]
       );
       // Wait for response to complete
       setTimeout(() => {
@@ -147,7 +146,7 @@ export default function AIAssistPanel({
     원본 텍스트:\n${textToAdjust}`;
 
     try {
-      await sendMessage(prompt, { grade: targetGrade });
+      await sendMessage(prompt);
       
       // Wait for response to complete
       setTimeout(() => {
@@ -182,8 +181,7 @@ export default function AIAssistPanel({
 
     try {
       await sendMessage(
-        referencePrompts[grade],
-        { grade }
+        referencePrompts[grade]
       );
       // Wait for response to complete
       setTimeout(() => {
