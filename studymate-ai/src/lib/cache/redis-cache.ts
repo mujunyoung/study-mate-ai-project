@@ -101,7 +101,11 @@ export async function saveToCaches(
 // 캐시 통계
 export async function getCacheStats() {
   try {
-    const stats = redis ? await redis.get('cache_stats') as any : null || {
+    const stats = redis ? (await redis.get('cache_stats') as any) || {
+      hits: 0,
+      misses: 0,
+      total: 0
+    } : {
       hits: 0,
       misses: 0,
       total: 0
