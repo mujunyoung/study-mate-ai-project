@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import LoginModal from '@/components/LoginModal'
 import { 
   Sparkles, 
   MessageCircle, 
@@ -17,11 +18,17 @@ import {
   Heart,
   Shield,
   Globe,
-  Crown
+  Crown,
+  LogIn,
+  LogOut,
+  User
 } from 'lucide-react'
 
 export default function HomePage() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [showLoginModal, setShowLoginModal] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [userEmail, setUserEmail] = useState('')
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -30,6 +37,21 @@ export default function HomePage() {
     window.addEventListener('mousemove', handleMouseMove)
     return () => window.removeEventListener('mousemove', handleMouseMove)
   }, [])
+
+  // 로그인 상태 확인
+  useEffect(() => {
+    const loggedIn = localStorage.getItem('isLoggedIn') === 'true'
+    const email = localStorage.getItem('userEmail') || ''
+    setIsLoggedIn(loggedIn)
+    setUserEmail(email)
+  }, [])
+
+  const handleLogout = () => {
+    localStorage.removeItem('isLoggedIn')
+    localStorage.removeItem('userEmail')
+    setIsLoggedIn(false)
+    setUserEmail('')
+  }
 
   const features = [
     {
@@ -108,12 +130,45 @@ export default function HomePage() {
             animate={{ opacity: 1, x: 0 }}
             className="flex items-center gap-4"
           >
-            <Link 
-              href="/chat"
-              className="px-6 py-2.5 bg-gradient-to-r from-gold-500 to-gold-600 text-white rounded-full font-medium hover:shadow-glow-gold transform hover:scale-105 transition-all duration-200"
-            >
-              시작하기
-            </Link>
+            {isLoggedIn ? (
+              <>
+                <div className="flex items-center gap-2 px-4 py-2 bg-gold-50 rounded-full">
+                  <User className="w-4 h-4 text-gold-600" />
+                  <span className="text-sm font-medium text-gold-900">
+                    {userEmail.split('@')[0]}
+                  </span>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="text-sm font-medium">로그아웃</span>
+                </button>
+                <Link 
+                  href="/chat"
+                  className="px-6 py-2.5 bg-gradient-to-r from-gold-500 to-gold-600 text-white rounded-full font-medium hover:shadow-glow-gold transform hover:scale-105 transition-all duration-200"
+                >
+                  시작하기
+                </Link>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => setShowLoginModal(true)}
+                  className="flex items-center gap-2 px-6 py-2.5 border-2 border-gold-500 text-gold-600 rounded-full font-medium hover:bg-gold-50 transform hover:scale-105 transition-all duration-200"
+                >
+                  <LogIn className="w-4 h-4" />
+                  로그인
+                </button>
+                <Link 
+                  href="/chat"
+                  className="px-6 py-2.5 bg-gradient-to-r from-gold-500 to-gold-600 text-white rounded-full font-medium hover:shadow-glow-gold transform hover:scale-105 transition-all duration-200"
+                >
+                  시작하기
+                </Link>
+              </>
+            )}
           </motion.div>
         </div>
       </nav>
@@ -146,17 +201,29 @@ export default function HomePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <Link 
-                href="/chat"
-                className="group px-8 py-4 bg-gradient-to-r from-gold-500 to-gold-600 text-white rounded-full font-semibold text-lg shadow-luxury hover:shadow-luxury-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center gap-2"
-              >
-                무료로 시작하기
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              
-              <button className="px-8 py-4 bg-white border-2 border-gold-500 text-gold-600 rounded-full font-semibold text-lg hover:bg-gold-50 hover:border-gold-600 transform hover:scale-105 transition-all duration-200 shadow-lg">
-                더 알아보기
-              </button>
+              {isLoggedIn ? (
+                <Link 
+                  href="/chat"
+                  className="group px-8 py-4 bg-gradient-to-r from-gold-500 to-gold-600 text-white rounded-full font-semibold text-lg shadow-luxury hover:shadow-luxury-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center gap-2"
+                >
+                  학습 시작하기
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              ) : (
+                <>
+                  <button 
+                    onClick={() => setShowLoginModal(true)}
+                    className="group px-8 py-4 bg-gradient-to-r from-gold-500 to-gold-600 text-white rounded-full font-semibold text-lg shadow-luxury hover:shadow-luxury-lg transform hover:scale-105 transition-all duration-200 flex items-center justify-center gap-2"
+                  >
+                    무료로 시작하기
+                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                  
+                  <button className="px-8 py-4 bg-white border-2 border-gold-500 text-gold-600 rounded-full font-semibold text-lg hover:bg-gold-50 hover:border-gold-600 transform hover:scale-105 transition-all duration-200 shadow-lg">
+                    더 알아보기
+                  </button>
+                </>
+              )}
             </motion.div>
           </motion.div>
 
