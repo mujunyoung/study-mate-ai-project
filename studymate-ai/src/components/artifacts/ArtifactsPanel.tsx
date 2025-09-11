@@ -1,23 +1,53 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { useArtifacts } from '@/contexts/ArtifactsContext'
-import { ArtifactsToolbar } from './ArtifactsToolbar'
-import { ArtifactsEditor } from './ArtifactsEditor'
-import { ArtifactsPreview } from './ArtifactsPreview'
+import ArtifactsToolbar from './ArtifactsToolbar'
+import ArtifactsEditor from './ArtifactsEditor'
+import ArtifactsPreview from './ArtifactsPreview'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
+import { GradeLevel } from '@/lib/llm/ollama-client'
+import { DocumentType } from '@/lib/llm/prompts'
 
 interface ArtifactsPanelProps {
   className?: string
 }
 
 export function ArtifactsPanel({ className }: ArtifactsPanelProps) {
-  const { activeArtifactId, artifacts } = useArtifacts()
+  const { activeArtifactId, artifacts, updateArtifact, setActiveArtifact } = useArtifacts()
   const [viewMode, setViewMode] = useState<'code' | 'preview'>('preview')
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [grade, setGrade] = useState<GradeLevel>('high')
+  const [documentType, setDocumentType] = useState<DocumentType | 'markdown'>('markdown')
   
   const activeArtifact = artifacts.find(a => a.id === activeArtifactId)
+
+  // Handle content changes from editor
+  const handleContentChange = useCallback((content: string) => {
+    if (activeArtifact) {
+      updateArtifact(activeArtifact.id, content)
+    }
+  }, [activeArtifact, updateArtifact])
+
+  // Handle export functionality
+  const handleExport = useCallback((format: 'pptx' | 'docx' | 'pdf' | 'md') => {
+    if (!activeArtifact) return
+    
+    const element = document.createElement('a')
+    const file = new Blob([activeArtifact.content], { type: 'text/plain' })
+    element.href = URL.createObjectURL(file)
+    element.download = `${activeArtifact.title}.${format === 'md' ? 'md' : format}`
+    document.body.appendChild(element)
+    element.click()
+    document.body.removeChild(element)
+  }, [activeArtifact])
+
+  // Handle save
+  const handleSave = useCallback(() => {
+    // Auto-save is handled by content change, but this could trigger additional save logic
+    console.log('Manual save triggered')
+  }, [])
 
   // 아티팩트가 없으면 안내 메시지
   if (artifacts.length === 0) {
@@ -39,7 +69,6 @@ export function ArtifactsPanel({ className }: ArtifactsPanelProps) {
     return (
       <div className={cn('h-full flex flex-col', className)}>
         <Tabs value={activeArtifactId || undefined} onValueChange={(id) => {
-          const { setActiveArtifact } = useArtifacts()
           setActiveArtifact(id)
         }}>
           <TabsList className="w-full justify-start rounded-none border-b px-2">
@@ -63,18 +92,32 @@ export function ArtifactsPanel({ className }: ArtifactsPanelProps) {
         {activeArtifact && (
           <>
             <ArtifactsToolbar
-              artifactId={activeArtifact.id}
-              viewMode={viewMode}
-              onViewModeChange={setViewMode}
-              isFullscreen={isFullscreen}
-              onFullscreenToggle={() => setIsFullscreen(!isFullscreen)}
+              documentType={documentType}
+              onDocumentTypeChange={setDocumentType}
+              grade={grade}
+              onGradeChange={setGrade}
+              onExport={handleExport}
+              onTogglePreview={() => setViewMode(viewMode === 'code' ? 'preview' : 'code')}
+              showPreview={viewMode === 'preview'}
+              hasContent={!!activeArtifact.content}
             />
             
             <div className="flex-1 overflow-hidden">
               {viewMode === 'code' ? (
-                <ArtifactsEditor artifactId={activeArtifact.id} />
+                <ArtifactsEditor 
+                  content={activeArtifact.content}
+                  onChange={handleContentChange}
+                  language={activeArtifact.language}
+                  grade={grade}
+                  documentType={documentType}
+                  onSave={handleSave}
+                />
               ) : (
-                <ArtifactsPreview artifactId={activeArtifact.id} />
+                <ArtifactsPreview 
+                  content={activeArtifact.content}
+                  type={documentType}
+                  grade={grade}
+                />
               )}
             </div>
           </>
@@ -88,18 +131,32 @@ export function ArtifactsPanel({ className }: ArtifactsPanelProps) {
     return (
       <div className={cn('h-full flex flex-col', className)}>
         <ArtifactsToolbar
-          artifactId={activeArtifact.id}
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          isFullscreen={isFullscreen}
-          onFullscreenToggle={() => setIsFullscreen(!isFullscreen)}
+          documentType={documentType}
+          onDocumentTypeChange={setDocumentType}
+          grade={grade}
+          onGradeChange={setGrade}
+          onExport={handleExport}
+          onTogglePreview={() => setViewMode(viewMode === 'code' ? 'preview' : 'code')}
+          showPreview={viewMode === 'preview'}
+          hasContent={!!activeArtifact.content}
         />
         
         <div className="flex-1 overflow-hidden">
           {viewMode === 'code' ? (
-            <ArtifactsEditor artifactId={activeArtifact.id} />
+            <ArtifactsEditor 
+              content={activeArtifact.content}
+              onChange={handleContentChange}
+              language={activeArtifact.language}
+              grade={grade}
+              documentType={documentType}
+              onSave={handleSave}
+            />
           ) : (
-            <ArtifactsPreview artifactId={activeArtifact.id} />
+            <ArtifactsPreview 
+              content={activeArtifact.content}
+              type={documentType}
+              grade={grade}
+            />
           )}
         </div>
       </div>
