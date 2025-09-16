@@ -41,6 +41,18 @@ const nextConfig = {
   
   // Security headers
   async headers() {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
+    let supabaseHost = ''
+    
+    // Safely parse the URL if it's valid
+    try {
+      if (supabaseUrl && supabaseUrl.startsWith('https://')) {
+        supabaseHost = new URL(supabaseUrl).host
+      }
+    } catch (e) {
+      // Ignore invalid URLs
+    }
+    
     return [
       {
         source: '/(.*)',
@@ -53,7 +65,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https:",
               "font-src 'self'",
-              "connect-src 'self' https://njthuizreygyhyxlpitf.supabase.co https://*.supabase.co wss://*.supabase.co",
+              `connect-src 'self' ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ''} https://*.supabase.co wss://*.supabase.co`,
               "frame-src 'self'",
             ].join('; ')
           },

@@ -1,18 +1,25 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
 
 export async function middleware(request: NextRequest) {
-  // Skip middleware if environment variables are not set or are placeholder values
+  // Skip all middleware if Supabase is not configured
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   
-  if (!supabaseUrl || !supabaseKey || 
-      supabaseUrl === 'your_supabase_url_here' ||
-      !supabaseUrl.startsWith('http')) {
+  // Check if Supabase is properly configured
+  const isSupabaseConfigured = supabaseUrl && 
+    supabaseKey && 
+    supabaseUrl.startsWith('https://') &&
+    supabaseUrl.includes('.supabase.co')
+  
+  // If Supabase is not configured, allow all requests to pass through
+  if (!isSupabaseConfigured) {
     return NextResponse.next()
   }
 
+  // Only import and use Supabase client if it's properly configured
+  const { createServerClient } = await import('@supabase/ssr')
+  
   let supabaseResponse = NextResponse.next({
     request,
   })
