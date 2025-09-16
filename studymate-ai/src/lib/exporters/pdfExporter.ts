@@ -90,16 +90,19 @@ export class PDFExporter {
   private pageNumber: number = 1;
 
   constructor(options: PDFExportOptions) {
+    // Initialize margins first with defaults
+    this.margins = {
+      top: options.margins?.top || 20,
+      bottom: options.margins?.bottom || 20,
+      left: options.margins?.left || 20,
+      right: options.margins?.right || 20
+    };
+
     this.options = {
       ...options,
       orientation: options.orientation || 'portrait',
       format: options.format || 'a4',
-      margins: {
-        top: options.margins?.top || 20,
-        bottom: options.margins?.bottom || 20,
-        left: options.margins?.left || 20,
-        right: options.margins?.right || 20
-      }
+      margins: this.margins
     };
 
     this.pdf = new jsPDF({
@@ -109,8 +112,6 @@ export class PDFExporter {
     });
 
     this.styles = GRADE_PDF_STYLES[options.grade];
-    // Use the guaranteed complete margins from this.options
-    this.margins = this.options.margins!
     
     // Get page dimensions
     this.pageHeight = this.pdf.internal.pageSize.getHeight();
