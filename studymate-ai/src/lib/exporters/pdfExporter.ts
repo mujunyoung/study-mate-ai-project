@@ -86,7 +86,7 @@ export class PDFExporter {
   private currentY: number = 20;
   private pageHeight: number;
   private pageWidth: number;
-  private margins: Required<PDFExportOptions['margins']>;
+  private margins: { top: number; bottom: number; left: number; right: number };
   private pageNumber: number = 1;
 
   constructor(options: PDFExportOptions) {
@@ -424,11 +424,10 @@ export class PDFExporter {
   public async exportFromHTML(element: HTMLElement): Promise<Blob> {
     // Create canvas from HTML element
     const canvas = await html2canvas(element, {
-      scale: 2,
       useCORS: true,
       logging: false,
       backgroundColor: '#ffffff'
-    });
+    } as any);
 
     // Calculate dimensions
     const imgWidth = this.pageWidth - this.margins.left - this.margins.right;
