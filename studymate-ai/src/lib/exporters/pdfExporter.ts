@@ -109,7 +109,8 @@ export class PDFExporter {
     });
 
     this.styles = GRADE_PDF_STYLES[options.grade];
-    this.margins = this.options.margins as Required<PDFExportOptions['margins']>;
+    // Use the guaranteed complete margins from this.options
+    this.margins = this.options.margins!
     
     // Get page dimensions
     this.pageHeight = this.pdf.internal.pageSize.getHeight();
