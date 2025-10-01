@@ -394,8 +394,8 @@ export class VocabularyAdjuster {
       
       if (words.length > maxLength) {
         // Split long sentences
-        const chunks = [];
-        let currentChunk = [];
+        const chunks: string[] = [];
+        let currentChunk: string[] = [];
         
         words.forEach(word => {
           currentChunk.push(word);
@@ -423,7 +423,7 @@ export class VocabularyAdjuster {
   /**
    * Calculate readability score (simplified Flesch-Kincaid for Korean)
    */
-  private calculateReadability(text: string): number {
+  public calculateReadability(text: string): number {
     const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
     const words = text.split(/\s+/).filter(w => w.length > 0);
     const syllables = this.countTotalSyllables(text);

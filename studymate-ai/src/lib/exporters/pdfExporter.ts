@@ -86,20 +86,23 @@ export class PDFExporter {
   private currentY: number = 20;
   private pageHeight: number;
   private pageWidth: number;
-  private margins: Required<PDFExportOptions['margins']>;
+  private margins: { top: number; bottom: number; left: number; right: number };
   private pageNumber: number = 1;
 
   constructor(options: PDFExportOptions) {
+    // Initialize margins first with defaults
+    this.margins = {
+      top: options.margins?.top || 20,
+      bottom: options.margins?.bottom || 20,
+      left: options.margins?.left || 20,
+      right: options.margins?.right || 20
+    };
+
     this.options = {
       ...options,
       orientation: options.orientation || 'portrait',
       format: options.format || 'a4',
-      margins: {
-        top: options.margins?.top || 20,
-        bottom: options.margins?.bottom || 20,
-        left: options.margins?.left || 20,
-        right: options.margins?.right || 20
-      }
+      margins: this.margins
     };
 
     this.pdf = new jsPDF({
@@ -109,7 +112,6 @@ export class PDFExporter {
     });
 
     this.styles = GRADE_PDF_STYLES[options.grade];
-    this.margins = this.options.margins as Required<PDFExportOptions['margins']>;
     
     // Get page dimensions
     this.pageHeight = this.pdf.internal.pageSize.getHeight();
@@ -422,11 +424,10 @@ export class PDFExporter {
   public async exportFromHTML(element: HTMLElement): Promise<Blob> {
     // Create canvas from HTML element
     const canvas = await html2canvas(element, {
-      scale: 2,
       useCORS: true,
       logging: false,
       backgroundColor: '#ffffff'
-    });
+    } as any);
 
     // Calculate dimensions
     const imgWidth = this.pageWidth - this.margins.left - this.margins.right;

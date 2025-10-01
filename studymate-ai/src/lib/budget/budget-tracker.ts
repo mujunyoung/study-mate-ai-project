@@ -22,17 +22,32 @@ export class BudgetManager {
   private async loadTodaySpend() {
     if (typeof window === 'undefined') return
     
-    // localStorage에서 오늘 사용량 불러오기
-    const stored = localStorage.getItem('budget_today')
-    if (stored) {
-      const data = JSON.parse(stored)
-      if (data.date === new Date().toDateString()) {
-        this.currentSpend = data.spend
+    try {
+      // localStorage에서 오늘 사용량 불러오기
+      const stored = localStorage.getItem('budget_today')
+      if (stored && stored !== '') {
+        try {
+          const data = JSON.parse(stored)
+          if (data && data.date === new Date().toDateString()) {
+            this.currentSpend = data.spend || 0
+          } else {
+            // 날짜가 바뀌면 리셋
+            this.currentSpend = 0
+            this.saveSpend()
+          }
+        } catch (parseError) {
+          console.warn('Failed to parse budget data, resetting...', parseError)
+          localStorage.removeItem('budget_today')
+          this.currentSpend = 0
+          this.saveSpend()
+        }
       } else {
-        // 날짜가 바뀌면 리셋
         this.currentSpend = 0
         this.saveSpend()
       }
+    } catch (error) {
+      console.error('Failed to load budget data:', error)
+      this.currentSpend = 0
     }
   }
   

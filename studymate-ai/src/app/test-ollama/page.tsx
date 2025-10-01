@@ -222,7 +222,7 @@ export default function TestOllamaPage() {
                 </SelectContent>
               </Select>
 
-              <Select value={selectedDocType} onValueChange={setSelectedDocType}>
+              <Select value={selectedDocType} onValueChange={(value) => setSelectedDocType(value as DocumentType | '')}>
                 <SelectTrigger className="w-[140px]">
                   <SelectValue placeholder="문서 타입" />
                 </SelectTrigger>

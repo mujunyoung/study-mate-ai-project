@@ -430,7 +430,7 @@ export function GradeSelector({
 
         {/* Content Analysis (if content provided) */}
         {contentAnalysis && (
-          <Alert variant={contentAnalysis.appropriate ? "default" : "warning"}>
+          <Alert variant={contentAnalysis.appropriate ? "default" : "destructive"}>
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>콘텐츠 분석</AlertTitle>
             <AlertDescription className="space-y-2 mt-2">

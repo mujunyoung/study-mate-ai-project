@@ -33,8 +33,8 @@ export function useRealtimeEdit(
   const [history, setHistory] = useState<EditHistory[]>([]);
   const [conflictDetected, setConflictDetected] = useState(false);
   
-  const saveTimeoutRef = useRef<NodeJS.Timeout>();
-  const autoSaveIntervalRef = useRef<NodeJS.Timeout>();
+  const saveTimeoutRef = useRef<number | null>(null);
+  const autoSaveIntervalRef = useRef<number | null>(null);
   const lastSavedContentRef = useRef(initialContent);
   const versionRef = useRef(0);
 
@@ -176,7 +176,7 @@ export function useRealtimeEdit(
   useEffect(() => {
     if (!onSave || !autoSaveInterval) return;
     
-    autoSaveIntervalRef.current = setInterval(() => {
+    autoSaveIntervalRef.current = window.setInterval(() => {
       if (isDirty) {
         save();
       }

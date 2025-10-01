@@ -70,6 +70,7 @@ export class PPTExporter {
   private pptx: PptxGenJS;
   private options: PPTExportOptions;
   private theme: typeof GRADE_THEMES[GradeLevel];
+  private slideNumber: number = 0;
 
   constructor(options: PPTExportOptions) {
     this.pptx = new PptxGenJS();
@@ -391,6 +392,7 @@ export class PPTExporter {
 
   private addContentSlide(title: string, content: string) {
     const slide = this.pptx.addSlide({ masterName: 'CONTENT_SLIDE' });
+    this.slideNumber++;
     
     slide.addText(title, {
       placeholder: 'title'
@@ -418,7 +420,7 @@ export class PPTExporter {
     }
 
     // Add page number
-    slide.addText(slide.number.toString(), {
+    slide.addText(this.slideNumber.toString(), {
       x: 9,
       y: 5.5,
       w: 0.5,
@@ -445,8 +447,7 @@ export class PPTExporter {
       fontSize: 14,
       color: '999999',
       align: 'center',
-      valign: 'middle',
-      border: { color: 'CCCCCC', pt: 1 }
+      valign: 'middle'
     });
 
     if (caption) {

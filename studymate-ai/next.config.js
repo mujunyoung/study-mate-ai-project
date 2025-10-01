@@ -11,9 +11,16 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['framer-motion', 'zustand'],
     serverActions: {
-      allowedOrigins: ["localhost:3000"],
+      allowedOrigins: ["*"],
     },
   },
+  
+  // Allow dev origins for Replit proxy
+  allowedDevOrigins: [
+    'bef85dd8-d612-40d9-9dfa-0f633042bf49-00-2un0x2ili4qea.pike.replit.dev',
+    '127.0.0.1',
+    'localhost'
+  ],
   
   webpack: (config, { isServer }) => {
     if (!isServer) {
@@ -34,6 +41,18 @@ const nextConfig = {
   
   // Security headers
   async headers() {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
+    let supabaseHost = ''
+    
+    // Safely parse the URL if it's valid
+    try {
+      if (supabaseUrl && supabaseUrl.startsWith('https://')) {
+        supabaseHost = new URL(supabaseUrl).host
+      }
+    } catch (e) {
+      // Ignore invalid URLs
+    }
+    
     return [
       {
         source: '/(.*)',
@@ -46,7 +65,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https:",
               "font-src 'self'",
-              "connect-src 'self' https://njthuizreygyhyxlpitf.supabase.co https://*.supabase.co wss://*.supabase.co",
+              `connect-src 'self' ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ''} https://*.supabase.co wss://*.supabase.co`,
               "frame-src 'self'",
             ].join('; ')
           },

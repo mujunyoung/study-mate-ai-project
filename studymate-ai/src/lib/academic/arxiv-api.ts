@@ -39,8 +39,14 @@ export class ArxivAPI {
         sortOrder: 'descending'
       })
 
-      const response = await fetch(`${this.baseUrl}?${params}`)
-      const xmlText = await response.text()
+      const response = await fetch(`${this.baseUrl}?${params}`).catch(err => {
+        console.error('Network error fetching from ArXiv:', err);
+        throw new Error('Network error: Failed to connect to ArXiv API');
+      });
+      const xmlText = await response.text().catch(err => {
+        console.error('Error reading response text:', err);
+        throw new Error('Failed to read response from ArXiv API');
+      });
       
       return this.parseArxivResponse(xmlText)
     } catch (error) {
@@ -59,8 +65,14 @@ export class ArxivAPI {
         id_list: arxivId
       })
 
-      const response = await fetch(`${this.baseUrl}?${params}`)
-      const xmlText = await response.text()
+      const response = await fetch(`${this.baseUrl}?${params}`).catch(err => {
+        console.error('Network error fetching ArXiv paper by ID:', err);
+        throw new Error('Network error: Failed to connect to ArXiv API');
+      });
+      const xmlText = await response.text().catch(err => {
+        console.error('Error reading response text:', err);
+        throw new Error('Failed to read response from ArXiv API');
+      });
       
       const papers = this.parseArxivResponse(xmlText)
       return papers[0] || null
@@ -88,8 +100,14 @@ export class ArxivAPI {
         sortOrder: 'descending'
       })
 
-      const response = await fetch(`${this.baseUrl}?${params}`)
-      const xmlText = await response.text()
+      const response = await fetch(`${this.baseUrl}?${params}`).catch(err => {
+        console.error('Network error fetching ArXiv papers by category:', err);
+        throw new Error('Network error: Failed to connect to ArXiv API');
+      });
+      const xmlText = await response.text().catch(err => {
+        console.error('Error reading response text:', err);
+        throw new Error('Failed to read response from ArXiv API');
+      });
       
       return this.parseArxivResponse(xmlText)
     } catch (error) {

@@ -2,11 +2,23 @@ import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { getGradePrompt } from '@/lib/prompts/grade-prompts'
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY!,
-})
+const apiKey = process.env.OPENAI_API_KEY
+
+if (!apiKey) {
+  console.warn('OPENAI_API_KEY is not configured')
+}
+
+const openai = apiKey ? new OpenAI({ apiKey }) : null
 
 export async function POST(request: NextRequest) {
+  // API 키 확인
+  if (!openai) {
+    return NextResponse.json(
+      { error: 'OpenAI API가 설정되지 않았습니다. .env.local 파일에 OPENAI_API_KEY를 추가하세요.' },
+      { status: 503 }
+    )
+  }
+
   try {
     const { messages, gradeLevel, stream = true } = await request.json()
 

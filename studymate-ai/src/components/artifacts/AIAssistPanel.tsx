@@ -78,10 +78,18 @@ export default function AIAssistPanel({
   const [customPrompt, setCustomPrompt] = useState('');
   const [suggestions, setSuggestions] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [lastResponse, setLastResponse] = useState<string>('');
   
   const { sendMessage, isStreaming, currentResponse } = useOllama({
     defaultGrade: grade
   });
+  
+  // Update lastResponse when streaming completes
+  React.useEffect(() => {
+    if (!isStreaming && currentResponse) {
+      setLastResponse(currentResponse);
+    }
+  }, [isStreaming, currentResponse]);
 
   // Process content for improvement
   const handleImprove = useCallback(async () => {
@@ -99,11 +107,15 @@ export default function AIAssistPanel({
     };
 
     try {
-      const response = await sendMessage(
-        customPrompt || improvementPrompts[improvementType],
-        { documentType, grade }
+      await sendMessage(
+        customPrompt || improvementPrompts[improvementType]
       );
-      setSuggestions(response);
+      // Wait for response to complete
+      setTimeout(() => {
+        if (lastResponse) {
+          setSuggestions(lastResponse);
+        }
+      }, 100)
     } catch (error) {
       console.error('Improvement error:', error);
       setSuggestions('개선 제안을 생성하는 중 오류가 발생했습니다.');
@@ -134,14 +146,17 @@ export default function AIAssistPanel({
     원본 텍스트:\n${textToAdjust}`;
 
     try {
-      const response = await sendMessage(prompt, { 
-        documentType, 
-        grade: targetGrade 
-      });
+      await sendMessage(prompt);
       
-      // Process with document processor for vocabulary check
-      const processed = await processDocument(response, targetGrade);
-      setSuggestions(processed);
+      // Wait for response to complete
+      setTimeout(() => {
+        if (lastResponse) {
+          // Process with document processor for vocabulary check
+          processDocument(lastResponse, targetGrade).then(processed => {
+            setSuggestions(processed);
+          });
+        }
+      }, 100)
     } catch (error) {
       console.error('Grade adjustment error:', error);
       setSuggestions('학년 수준 조정 중 오류가 발생했습니다.');
@@ -165,11 +180,15 @@ export default function AIAssistPanel({
     };
 
     try {
-      const response = await sendMessage(
-        referencePrompts[grade],
-        { documentType, grade }
+      await sendMessage(
+        referencePrompts[grade]
       );
-      setSuggestions(response);
+      // Wait for response to complete
+      setTimeout(() => {
+        if (lastResponse) {
+          setSuggestions(lastResponse);
+        }
+      }, 100)
     } catch (error) {
       console.error('Reference addition error:', error);
       setSuggestions('참고자료 추가 중 오류가 발생했습니다.');

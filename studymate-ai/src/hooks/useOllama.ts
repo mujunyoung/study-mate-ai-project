@@ -45,8 +45,8 @@ export function useOllama(options: UseOllamaOptions = {}) {
   const [isServerReady, setIsServerReady] = useState<boolean | null>(null);
   const [availableModels, setAvailableModels] = useState<Record<string, string[]>>({});
   
-  const abortControllerRef = useRef<AbortController>();
-  const eventSourceRef = useRef<EventSource>();
+  const abortControllerRef = useRef<AbortController | undefined>(undefined);
+  const eventSourceRef = useRef<EventSource | undefined>(undefined);
 
   // Check Ollama server status on mount
   useEffect(() => {
@@ -436,5 +436,3 @@ export function useOllama(options: UseOllamaOptions = {}) {
   };
 }
 
-// Export types
-export type { OllamaMessage, GenerateOptions };

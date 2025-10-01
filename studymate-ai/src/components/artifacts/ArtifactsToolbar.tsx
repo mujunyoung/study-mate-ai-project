@@ -56,7 +56,10 @@ export default function ArtifactsToolbar({
     markdown: { label: '마크다운', icon: <FileText className="h-4 w-4" /> },
     ppt: { label: 'PPT', icon: <Presentation className="h-4 w-4" /> },
     report: { label: '보고서', icon: <BookOpen className="h-4 w-4" /> },
-    letter: { label: '편지', icon: <Mail className="h-4 w-4" /> }
+    letter: { label: '편지', icon: <Mail className="h-4 w-4" /> },
+    essay: { label: '에세이', icon: <FileText className="h-4 w-4" /> },
+    summary: { label: '요약', icon: <FileText className="h-4 w-4" /> },
+    qa: { label: 'Q&A', icon: <FileText className="h-4 w-4" /> }
   };
 
   return (

@@ -4,11 +4,23 @@ import { getGradePrompt } from '@/lib/prompts/grade-prompts'
 import { getCachedOrFresh, saveToCaches, incrementCacheStats } from '@/lib/cache/redis-cache'
 import { budgetManager } from '@/lib/budget/budget-tracker'
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY!,
-})
+const apiKey = process.env.ANTHROPIC_API_KEY
+
+if (!apiKey) {
+  console.warn('ANTHROPIC_API_KEY is not configured')
+}
+
+const anthropic = apiKey ? new Anthropic({ apiKey }) : null
 
 export async function POST(request: NextRequest) {
+  // API 키 확인
+  if (!anthropic) {
+    return NextResponse.json(
+      { error: 'Claude API가 설정되지 않았습니다. .env.local 파일에 ANTHROPIC_API_KEY를 추가하세요.' },
+      { status: 503 }
+    )
+  }
+
   try {
     const { messages, gradeLevel, stream = true, userId = 'anonymous' } = await request.json()
 

@@ -3,10 +3,20 @@ import crypto from 'crypto'
 import { createClient } from '@/lib/supabase/client'
 
 // Upstash Redis 초기화
-const redis = new Redis({
-  url: process.env.NEXT_PUBLIC_UPSTASH_REDIS_URL!,
-  token: process.env.NEXT_PUBLIC_UPSTASH_REDIS_TOKEN!
-})
+let redis: Redis | null = null
+
+try {
+  const url = process.env.NEXT_PUBLIC_UPSTASH_REDIS_URL
+  const token = process.env.NEXT_PUBLIC_UPSTASH_REDIS_TOKEN
+  
+  if (url && token && url !== 'your_upstash_redis_url_here') {
+    redis = new Redis({ url, token })
+  } else {
+    console.warn('Redis not configured - cache disabled')
+  }
+} catch (error) {
+  console.error('Failed to initialize Redis:', error)
+}
 
 export interface CacheResult {
   type: 'cached' | 'db_cached' | 'fresh'
@@ -27,10 +37,12 @@ export async function getCachedOrFresh(
   
   try {
     // L1: Redis 캐시 확인 (1ms)
-    const cached = await redis.get(cacheKey)
-    if (cached && typeof cached === 'string') {
-      console.log('🎯 Cache hit (Redis)')
-      return { type: 'cached', data: cached }
+    if (redis) {
+      const cached = await redis.get(cacheKey)
+      if (cached && typeof cached === 'string') {
+        console.log('🎯 Cache hit (Redis)')
+        return { type: 'cached', data: cached }
+      }
     }
   } catch (error) {
     console.error('Redis error:', error)
@@ -48,7 +60,9 @@ export async function getCachedOrFresh(
     if ((data as any)?.response) {
       console.log('💾 Cache hit (Database)')
       // Redis에도 저장
-      await redis.set(cacheKey, (data as any).response, { ex: 3600 }) // 1시간
+      if (redis) {
+        await redis.set(cacheKey, (data as any).response, { ex: 3600 }) // 1시간
+      }
       return { type: 'db_cached', data: (data as any).response }
     }
   } catch (error) {
@@ -66,7 +80,9 @@ export async function saveToCaches(
 ): Promise<void> {
   try {
     // Redis 저장 (2시간)
-    await redis.set(cacheKey, response, { ex: 7200 })
+    if (redis) {
+      await redis.set(cacheKey, response, { ex: 7200 })
+    }
     
     // Supabase 영구 저장
     const supabase = createClient()
@@ -85,7 +101,11 @@ export async function saveToCaches(
 // 캐시 통계
 export async function getCacheStats() {
   try {
-    const stats = await redis.get('cache_stats') as any || {
+    const stats = redis ? (await redis.get('cache_stats') as any) || {
+      hits: 0,
+      misses: 0,
+      total: 0
+    } : {
       hits: 0,
       misses: 0,
       total: 0
@@ -105,6 +125,8 @@ export async function getCacheStats() {
 }
 
 export async function incrementCacheStats(hit: boolean) {
+  if (!redis) return
+  
   try {
     const stats = await redis.get('cache_stats') as any || {
       hits: 0,

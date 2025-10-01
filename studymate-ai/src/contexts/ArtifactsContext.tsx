@@ -50,7 +50,15 @@ export function ArtifactsProvider({ children }: { children: ReactNode }) {
     // localStorage에 저장
     try {
       const stored = localStorage.getItem('artifacts')
-      const existing = stored ? JSON.parse(stored) : []
+      let existing = []
+      if (stored && stored !== '') {
+        try {
+          existing = JSON.parse(stored)
+        } catch (e) {
+          console.warn('Invalid artifacts data in localStorage, resetting...')
+          localStorage.removeItem('artifacts')
+        }
+      }
       localStorage.setItem('artifacts', JSON.stringify([...existing, newArtifact]))
     } catch (error) {
       console.error('Failed to save artifact to localStorage:', error)
@@ -73,7 +81,15 @@ export function ArtifactsProvider({ children }: { children: ReactNode }) {
         // localStorage 업데이트
         try {
           const stored = localStorage.getItem('artifacts')
-          const existing = stored ? JSON.parse(stored) : []
+          let existing = []
+          if (stored && stored !== '') {
+            try {
+              existing = JSON.parse(stored)
+            } catch (e) {
+              console.warn('Invalid artifacts data in localStorage, resetting...')
+              localStorage.removeItem('artifacts')
+            }
+          }
           const updatedList = existing.map((a: Artifact) => a.id === id ? updated : a)
           localStorage.setItem('artifacts', JSON.stringify(updatedList))
         } catch (error) {
@@ -133,13 +149,23 @@ export function ArtifactsProvider({ children }: { children: ReactNode }) {
   React.useEffect(() => {
     try {
       const stored = localStorage.getItem('artifacts')
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        setArtifacts(parsed.map((a: any) => ({
-          ...a,
-          createdAt: new Date(a.createdAt),
-          updatedAt: new Date(a.updatedAt)
-        })))
+      if (stored && stored !== '') {
+        try {
+          const parsed = JSON.parse(stored)
+          if (Array.isArray(parsed)) {
+            setArtifacts(parsed.map((a: any) => ({
+              ...a,
+              createdAt: new Date(a.createdAt),
+              updatedAt: new Date(a.updatedAt)
+            })))
+          } else {
+            console.warn('Invalid artifacts format in localStorage, expected array')
+            localStorage.removeItem('artifacts')
+          }
+        } catch (parseError) {
+          console.warn('Failed to parse artifacts from localStorage, clearing...', parseError)
+          localStorage.removeItem('artifacts')
+        }
       }
     } catch (error) {
       console.error('Failed to load artifacts from localStorage:', error)

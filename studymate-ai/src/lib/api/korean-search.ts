@@ -52,7 +52,10 @@ export class KoreanSearchEngine {
       }
     })
 
-    const allResults = await Promise.all(searchPromises)
+    const allResults = await Promise.all(searchPromises).catch(err => {
+      console.error('Error in promise all for search:', err);
+      return []; // Return empty array if all searches fail
+    });
     
     // 결과 병합 및 중복 제거
     for (const apiResults of allResults) {
